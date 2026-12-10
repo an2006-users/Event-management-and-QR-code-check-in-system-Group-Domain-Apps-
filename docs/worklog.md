@@ -24,12 +24,23 @@
 
 
 ## Sinh viên: Vạn Thành Phát - MSSV: 24110044
+| STT | Ngày thực hiện | Thành viên | Công việc | Kết quả | Thời gian | Trạng thái |
+|---:|---|---|---|---|---|---|
+| 1 | 10-12-2026 | Vạn Thành Phát | Chuẩn bị tài khoản AWS Academy VocLabs, môi trường AWS và xác định Region `us-east-1`. | Đã ghi nhận môi trường AWS Academy VocLabs và truy cập AWS Console/CloudShell. Không lưu Account ID, ARN hoặc thông tin xác thực trong worklog. | 1 giờ | Hoàn thành |
+| 2 | 10-12-2026 | Vạn Thành Phát | Tạo và cấu hình Amazon S3: bảo mật bucket, mã hóa, Tags, upload/download và Presigned URL. | Bucket được cấu hình theo ghi chú evidence; Block all public access bật, Object Ownership là Bucket owner enforced, ACL disabled và mã hóa SSE-S3. Đã thử upload/download file mẫu và Presigned URL. Tags S3 đã được bổ sung theo thông tin cập nhật; chưa lưu QR Code từ ứng dụng. | 1 giờ | Hoàn thành |
+| 3 | 10-12-2026 | Vạn Thành Phát | Tạo ba bảng Amazon DynamoDB: `eventqr-events`, `eventqr-tickets`, `eventqr-blocklist`; cấu hình khóa chính, GSI, TTL, PITR và Tags. | Đã ghi nhận `eventqr-events` với PK `eventId`, `eventqr-tickets` với PK `ticketId` và GSI `eventId-index`, cùng `eventqr-blocklist` với PK `ticketId` và TTL `expiresAt`. PITR được ghi nhận bật cho bảng Tickets; Tags đã bổ sung cho cả ba bảng theo thông tin cập nhật. Các item kiểm thử và truy vấn cơ bản đã được ghi nhận, nhưng chưa có code ứng dụng. | 1 giờ | Hoàn thành |
+| 4 | 10-12-2026 | Vạn Thành Phát | Tạo Amazon SNS Topic `eventqr-ticket-notify`, cấu hình Email Subscription, xác nhận subscription và thử gửi email; ghi nhận Tags. | Email Subscription có trạng thái `Confirmed`; đã thử Publish thông báo thủ công và ghi nhận email thử nghiệm được nhận. Tags SNS đã được bổ sung theo thông tin cập nhật. Việc gửi email chỉ là kiểm thử thủ công, chưa tích hợp AWS Lambda. | 1 giờ 30 phút | Hoàn thành |
+| 5 | 10-12-2026 | Vạn Thành Phát | Tạo Secret `eventqr/hmac-key`, kiểm tra truy xuất bằng AWS Console và trạng thái Automatic Rotation. | Secret được ghi nhận tồn tại; truy xuất bằng Console đã được kiểm tra và Automatic Rotation đang `Disabled`. Không ghi Secret Value, mật khẩu hoặc credentials trong worklog. Chưa có bằng chứng Lambda đọc Secret hoặc ký/xác minh HMAC. | 1 giờ | Hoàn thành |
+| 6 | 10-12-2026 | Vạn Thành Phát | Tạo AWS Lambda `eventqr-hello-fn` bằng Python 3.12 và kiểm thử function. | Lambda test ghi nhận thực thi thành công và trả dữ liệu mẫu. Đây là function kiểm tra kết nối, chưa phải logic nghiệp vụ EventQR. | 1 giờ | Hoàn thành |
+| 7 | 10-12-2026 | Vạn Thành Phát | Tạo Amazon API Gateway HTTP API `eventqr-http-api`, cấu hình route `GET /hello` và kiểm tra phản hồi. | Đã ghi nhận HTTP API, route `GET /hello`, stage `$default` và phản hồi HTTP 200. Đây là kiểm thử kết nối API Gateway–Lambda, không phải API nghiệp vụ hoàn chỉnh. | 1 giờ | Hoàn thành |
+| 8 | 10-12-2026 | Vạn Thành Phát | Kiểm thử độc lập DynamoDB, S3, SNS, Secrets Manager, Lambda, API Gateway và CloudWatch; lưu bằng chứng theo thư mục evidence. | Đã ghi nhận truy vấn DynamoDB, upload/download S3, Presigned URL, Publish SNS, truy xuất Secret bằng Console, Lambda test, API HTTP 200 và CloudWatch log. Các kiểm thử là độc lập hoặc ở mức kết nối cơ bản; chưa kiểm thử luồng ứng dụng đầu-cuối. | 1 giờ 30 phút | Hoàn thành |
+| 9 | Chưa xác định | Chưa xác định | Nghiệp vụ EventQR như quản lý sự kiện, phát hành vé, tạo QR/HMAC và check-in vẫn chưa triển khai. | Chưa có source code hoặc bằng chứng tích hợp cho đăng ký sự kiện, phát hành vé, ký/xác minh HMAC, chống check-in trùng và thống kê. | Chưa ghi nhận | Chưa thực hiện |
 
 
 ### Tổng hợp
 | Thành viên | Làm chung | Làm riêng | Tổng |
 |---|---|---|---|
 | Trương Hưởng Ân | 6.0 | 8.5 | 14.5 |
-| Vạn Thành Phát | 6.0 |  |  |
+| Vạn Thành Phát | 6.0 | 9 | 15 |
 
 Mỗi sinh viên tối thiểu 8 giờ/tuần.
