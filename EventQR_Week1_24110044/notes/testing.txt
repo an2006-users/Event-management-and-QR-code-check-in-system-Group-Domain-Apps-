@@ -1,0 +1,336 @@
+BÀI TEST 01 – AMAZON DYNAMODB
+
+1. Mục tiêu
+- Kiểm tra khả năng tạo và đọc dữ liệu trên DynamoDB.
+
+2. Bảng kiểm thử
+- Table: eventqr-events
+- Partition key: eventId
+- Test ID: TEST-EVENT-001
+
+3. Thao tác
+- Tạo item thử nghiệm.
+- Sử dụng Query với partition key eventId.
+- Đối chiếu dữ liệu trả về với dữ liệu đã tạo.
+
+4. Kết quả mong đợi
+- Item được tạo thành công.
+- Query trả về đúng item TEST-EVENT-001.
+
+5. Minh chứng
+- evidence/07-testing/01-dynamodb-test-create.jpg
+- evidence/07-testing/02-dynamodb-test-query.jpg
+
+6. Trạng thái
+- Chỉ đánh dấu PASS khi tạo và đọc lại item thành công.
+BÀI TEST 02 – AMAZON DYNAMODB TICKETS VÀ GSI
+
+Mục tiêu
+
+Kiểm tra khả năng tạo và đọc dữ liệu vé.
+
+Kiểm tra Global Secondary Index eventId-index.
+
+Cấu hình kiểm thử
+
+Table: eventqr-tickets
+
+Partition key: ticketId
+
+GSI: eventId-index
+
+GSI partition key: eventId
+
+Dữ liệu thử nghiệm
+
+ticketId: TEST-TICKET-001
+
+eventId: TEST-EVENT-001
+
+status: TEST
+
+Thao tác
+
+Tạo item vé thử nghiệm.
+
+Query theo ticketId.
+
+Query theo eventId bằng GSI eventId-index.
+
+Kết quả mong đợi
+
+Tìm thấy vé bằng ticketId.
+
+Tìm thấy vé bằng eventId-index.
+
+Minh chứng
+
+evidence/07-testing/03-dynamodb-ticket-query.jpg
+
+evidence/07-testing/04-dynamodb-gsi-query.jpg
+
+Trạng thái
+
+Chỉ đánh dấu PASS khi cả hai truy vấn trả về đúng item.
+BÀI TEST 03 – DYNAMODB BLOCKLIST VÀ TTL
+
+1. Mục tiêu
+- Kiểm tra khả năng tạo và đọc dữ liệu Blocklist.
+- Kiểm tra cấu hình TTL của bảng.
+
+2. Cấu hình
+- Table: eventqr-blocklist
+- Partition key: ticketId
+- TTL attribute: expiresAt
+- TTL status: Enabled
+
+3. Dữ liệu thử nghiệm
+- ticketId: TEST-BLOCK-001
+- reason: TEST_BLOCK
+- expiresAt: 1893456000
+
+4. Thao tác
+- Tạo item thử nghiệm.
+- Query theo ticketId.
+- Kiểm tra TTL đang Enabled và sử dụng thuộc tính expiresAt.
+
+5. Kết quả mong đợi
+- Query trả về đúng item thử nghiệm.
+- TTL được bật với thuộc tính expiresAt kiểu Number.
+
+Lưu ý:
+- TTL xóa dữ liệu theo cơ chế nền, không đảm bảo xóa ngay tại thời điểm hết hạn.
+
+6. Minh chứng
+- evidence/07-testing/05-blocklist-test-query.jpg
+- evidence/07-testing/06-blocklist-ttl-enabled.jpg
+
+7. Trạng thái
+- Chỉ đánh dấu PASS khi truy vấn thành công và cấu hình TTL đúng.
+
+BÀI TEST 04 – AMAZON S3
+
+1. Mục tiêu
+- Kiểm tra khả năng lưu trữ file trên Amazon S3.
+- Kiểm tra khả năng tải file đã lưu về máy tính.
+
+2. Dữ liệu thử nghiệm
+- File: eventqr-s3-test.txt
+- Test ID: TEST-S3-001
+- Project: EventQR
+
+3. Thao tác
+- Tạo file thử nghiệm trên máy tính.
+- Upload file lên S3 bucket EventQR.
+- Kiểm tra file xuất hiện trong danh sách Objects.
+- Download file về máy tính.
+- Mở file và đối chiếu nội dung.
+
+4. Kết quả mong đợi
+- Upload thành công.
+- File được hiển thị trong bucket.
+- Download thành công.
+- Nội dung file tải về trùng với file ban đầu.
+
+5. Minh chứng
+- evidence/07-testing/07-s3-upload-success.jpg
+- evidence/07-testing/08-s3-object-listed.jpg
+- evidence/07-testing/09-s3-download-verified.jpg
+
+6. Trạng thái
+- Chỉ đánh dấu PASS khi upload và download thành công.
+
+BÀI TEST 05 – AMAZON SNS
+
+1. Mục tiêu
+- Kiểm tra khả năng gửi thông báo email của Amazon SNS.
+- Kiểm tra SNS Topic có thể gửi thông báo đến email Subscription đã xác nhận.
+
+2. Cấu hình
+- Topic: eventqr-ticket-notify
+- Protocol: Email
+- Subscription status: Confirmed
+
+3. Dữ liệu kiểm thử
+- Test ID: TEST-SNS-001
+- Subject: EventQR - Ticket Notification Test
+- Ticket ID: TEST-TICKET-001
+- Event: EventQR Demo Event
+
+4. Thao tác
+- Publish thông báo thử nghiệm lên SNS Topic.
+- Kiểm tra email tại hộp thư người nhận.
+- Đối chiếu Subject và nội dung email với thông báo đã gửi.
+
+5. Kết quả mong đợi
+- SNS Publish thành công.
+- Email được nhận.
+- Nội dung email chính xác với thông báo kiểm thử.
+
+6. Minh chứng
+- evidence/07-testing/10-sns-test-published.jpg
+- evidence/07-testing/11-sns-test-email-received.jpg
+
+7. Giới hạn kiểm thử
+- Đây là kiểm thử gửi thông báo thủ công từ SNS Console.
+- Chưa kiểm thử luồng tự động gửi email khi phát hành vé từ ứng dụng EventQR.
+
+8. Trạng thái
+- Chỉ đánh dấu PASS khi email thực tế được nhận thành công.
+
+BÀI TEST 06 – AWS SECRETS MANAGER
+
+1. Mục tiêu
+- Kiểm tra khả năng lưu trữ và đọc khóa HMAC của EventQR.
+- Xác nhận secret có thể được truy xuất khi cần thiết.
+
+2. Cấu hình
+- Secret name: eventqr/hmac-key
+- Secret type: Other type of secret
+- Key name: hmacKey
+- Encryption key: aws/secretsmanager
+- Automatic rotation: Disabled
+
+3. Thao tác
+- Mở secret eventqr/hmac-key.
+- Kiểm tra thông tin cấu hình.
+- Thực hiện Retrieve secret value.
+- Xác nhận có trường hmacKey và giá trị không rỗng.
+- Không lưu hoặc công khai giá trị khóa bí mật.
+
+4. Kết quả mong đợi
+- Secret tồn tại và hoạt động.
+- Đọc secret thành công.
+- Cấu trúc secret có trường hmacKey.
+
+5. Minh chứng
+- evidence/07-testing/12-secrets-manager-details.jpg
+- evidence/07-testing/13-secrets-manager-retrieve-success.jpg
+
+6. Giới hạn kiểm thử
+- Đây là kiểm thử đọc secret từ AWS Console.
+- Chưa kiểm thử Lambda truy xuất secret.
+- Chưa kiểm thử ký và xác thực QR bằng HMAC.
+
+7. Trạng thái
+- Chỉ đánh dấu PASS khi đọc secret thành công và xác nhận giá trị không rỗng.
+
+BÀI TEST 07 – TÍCH HỢP AWS LAMBDA VÀ API GATEWAY
+
+1. Mục tiêu
+- Kiểm tra API Gateway có thể gọi AWS Lambda.
+- Kiểm tra Lambda xử lý yêu cầu HTTP và trả về JSON.
+- Kiểm tra CloudWatch ghi nhận quá trình thực thi.
+
+2. Cấu hình
+- API: eventqr-http-api
+- API type: HTTP API
+- Route: GET /hello
+- Stage: $default
+- Lambda: eventqr-hello-fn
+- Region: us-east-1
+
+3. Thao tác
+- Chạy Lambda Test event.
+- Gọi API endpoint bằng trình duyệt.
+- Kiểm tra HTTP response.
+- Kiểm tra CloudWatch Logs tương ứng với lần gọi API.
+
+4. Kết quả mong đợi
+- Lambda Test Execution Succeeded.
+- API trả về HTTP 200.
+- JSON response có success = true.
+- CloudWatch ghi nhận Lambda thực thi.
+
+5. Minh chứng
+- evidence/07-testing/14-lambda-integration-test.jpg
+- evidence/07-testing/15-api-gateway-http-response.jpg
+- evidence/07-testing/16-cloudwatch-lambda-execution.jpg
+
+6. Giới hạn kiểm thử
+- Mới kiểm tra kết nối API Gateway và Lambda.
+- Lambda hiện trả về JSON mẫu.
+- Chưa triển khai nghiệp vụ tạo sự kiện, phát hành vé, ký QR hoặc check-in.
+
+7. Trạng thái
+- Chỉ đánh dấu PASS khi API trả HTTP 200 và Lambda thực thi thành công.
+
+BÀI TEST 08 - AMAZON S3 PRESIGNED URL
+
+1. Mục tiêu
+Kiểm tra khả năng tạo đường dẫn truy cập tạm thời (Presigned URL) cho file được lưu trữ trong Amazon S3.
+
+2. Dữ liệu kiểm thử
+- File: eventqr-s3-test.txt
+- Dịch vụ: Amazon S3
+- Thời gian hiệu lực: 5 phút
+
+3. Các bước thực hiện
+- Chọn file eventqr-s3-test.txt trong bucket EventQR.
+- Tạo Presigned URL với thời hạn 5 phút.
+- Mở URL bằng cửa sổ trình duyệt ẩn danh.
+- Kiểm tra khả năng truy cập và tải file.
+- Chờ URL hết hạn và thử truy cập lại URL cũ.
+- Kiểm tra file gốc vẫn tồn tại trong bucket S3.
+
+4. Kết quả mong đợi
+- Khi URL còn hiệu lực, người dùng có thể truy cập file nếu các điều kiện quyền truy cập hợp lệ.
+- Sau khi hết hạn, URL cũ không thể tiếp tục sử dụng.
+- File gốc vẫn tồn tại trong S3 và không bị xóa.
+- Có thể tạo URL mới nếu cần cấp quyền truy cập lại.
+
+5. Ứng dụng trong hệ thống EventQR
+Trong giai đoạn phát triển tiếp theo, hệ thống có thể sử dụng Presigned URL để cho phép người tham dự truy cập file vé hoặc hình ảnh mã QR được lưu trữ trong S3.
+
+Backend sẽ tạo URL có thời hạn phù hợp và gửi cho người dùng. Khi URL hết hạn, người dùng cần yêu cầu hệ thống cấp URL mới.
+
+Presigned URL chỉ giới hạn thời gian truy cập file, không thay thế cơ chế xác thực vé, kiểm tra check-in hoặc ký mã QR bằng HMAC.
+
+6. Ảnh minh chứng
+- 17-s3-presigned-url-created.jpg
+- 18-s3-presigned-url-access.jpg
+- 19-s3-presigned-url-expired.jpg
+- 20-s3-original-file-retained.jpg
+
+7. Trạng thái
+HOÀN THÀNH
+
+BÀI TEST 09 - AWS SECRETS MANAGER ROTATION
+
+1. Mục tiêu
+Kiểm tra cấu hình quản lý vòng đời Secret và trạng thái Automatic Rotation của khóa HMAC trong hệ thống EventQR.
+
+2. Đối tượng kiểm thử
+- Secret name: eventqr/hmac-key
+- Secret key: hmacKey
+- Dịch vụ: AWS Secrets Manager
+- Khu vực: us-east-1
+
+3. Các bước thực hiện
+- Truy cập AWS Secrets Manager.
+- Mở Secret eventqr/hmac-key.
+- Kiểm tra trạng thái Secret.
+- Kiểm tra Automatic Rotation.
+- Kiểm tra Rotation schedule và Rotation Lambda.
+- Kiểm tra sự tồn tại của khóa hmacKey mà không tiết lộ giá trị.
+
+4. Kết quả ghi nhận
+- Secret đã được tạo và cấu hình.
+- Automatic Rotation: Disabled.
+- Rotation schedule: Chưa cấu hình.
+- Rotation Lambda: Chưa cấu hình.
+- Chưa thực hiện luân chuyển khóa tự động.
+
+5. Đánh giá
+Secret hiện được lưu trữ trong AWS Secrets Manager và có thể được quản lý tập trung.
+
+Tuy nhiên, tính năng Automatic Rotation chưa được triển khai. Trong giai đoạn phát triển tiếp theo, hệ thống cần xây dựng quy trình luân chuyển khóa HMAC phù hợp, bảo đảm khóa cũ và khóa mới được xử lý an toàn để tránh ảnh hưởng đến việc xác thực vé QR đang tồn tại.
+
+6. Ảnh minh chứng
+- 21-secrets-manager-overview.jpg
+- 22-secrets-manager-rotation-status.jpg
+
+7. Trạng thái
+ĐÃ KIỂM TRA CẤU HÌNH - AUTOMATIC ROTATION CHƯA TRIỂN KHAI.
+
+Lưu ý: Đây là kết quả kiểm tra trạng thái cấu hình, không phải kiểm thử Rotation thành công.

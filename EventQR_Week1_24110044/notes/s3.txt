@@ -1,0 +1,103 @@
+###Mục đích
+
+Amazon S3 được sử dụng làm dịch vụ lưu trữ hình ảnh QR Code trong hệ thống EventQR.
+
+Khi người tham gia đăng ký sự kiện, hệ thống sử dụng AWS Lambda để tạo QR Code và lưu hình ảnh vào S3. Backend có thể tạo presigned URL để người tham gia truy cập hình ảnh mà không cần công khai toàn bộ bucket.
+
+Lựa chọn S3 vì đây là dịch vụ Object Storage có khả năng mở rộng, tích hợp trực tiếp với Lambda và phù hợp để lưu trữ các file QR Code.
+
+###Cấu hình
+
+AWS Service: Amazon S3
+
+Project: EventQR
+
+AWS Account ID: 851725565467
+
+AWS Region: us-east-1
+
+Bucket name: eventqr-24110044-851725565467-2026
+
+Object Ownership: Bucket owner enforced
+
+ACLs: Disabled
+
+Block all public access: ON
+
+Bucket Versioning: Disabled
+
+Default Encryption: SSE-S3
+
+Bucket Key: Enabled (không phải thành phần cần thiết của SSE-S3)
+
+Tags:
+
+Project: EventQR
+
+Owner: 24110044
+
+Environment: dev
+
+Các bước thực hiện
+
+Truy cập Amazon S3 trên AWS Management Console.
+
+Chọn General purpose buckets.
+
+Nhấn Create bucket.
+
+Chọn Region us-east-1.
+
+Đặt tên bucket theo quy ước dự án.
+
+Chọn Bucket owner enforced để vô hiệu hóa ACL.
+
+Bật Block all public access để ngăn truy cập công khai.
+
+Giữ Bucket Versioning ở trạng thái Disabled.
+
+Chọn mã hóa mặc định SSE-S3.
+
+Kiểm tra cấu hình Default Encryption.
+
+Thêm ba User-defined tags: Project, Owner và Environment.
+
+Kiểm tra thông báo tạo Tags thành công.
+
+###Kết quả kiểm tra
+
+S3 bucket được tạo thành công.
+
+Bucket nằm trong Region us-east-1.
+
+Block all public access đang ON.
+
+Object Ownership sử dụng Bucket owner enforced.
+
+Default Encryption sử dụng SSE-S3.
+
+Tạo thành công 3 user-defined tags.
+
+Bucket Versioning đang Disabled.
+
+Không ghi nhận lỗi tạo bucket hoặc cấu hình Tags.
+
+Lỗi gặp phải
+
+Không phát sinh lỗi trong quá trình tạo bucket và cấu hình.
+
+###Ảnh bằng chứng
+
+01-s3-bucket-created.jpg
+
+02-s3-public-access-block.jpg
+
+03-s3-encryption.jpg
+
+04-s3-tags.jpg
+
+Thư mục lưu: evidence/02-s3/
+
+###Trạng thái
+
+HOÀN THÀNH

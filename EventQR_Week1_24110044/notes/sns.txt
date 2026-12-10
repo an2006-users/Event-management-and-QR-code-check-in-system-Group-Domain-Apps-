@@ -1,0 +1,92 @@
+1. MỤC ĐÍCH
+
+Amazon SNS (Simple Notification Service) được sử dụng để gửi thông báo từ hệ thống EventQR đến người dùng qua email.
+
+Luồng hoạt động dự kiến:
+
+- Người dùng đăng ký sự kiện.
+- AWS Lambda xử lý đăng ký và tạo vé.
+- Lambda gửi thông báo đến SNS Topic.
+- SNS gửi email đến người đăng ký.
+
+2. CẤU HÌNH
+
+Region: us-east-1
+
+SNS Topic:
+- Name: eventqr-ticket-notify
+- Type: Standard
+- Display name: EventQR Notification
+
+Email Subscription:
+- Protocol: EMAIL
+- Endpoint: Email đã đăng ký trong AWS SNS.
+- Status: Confirmed.
+
+Tags:
+- Project = EventQR
+- Owner = 24110044
+- Environment = dev
+
+3. CÁC BƯỚC THỰC HIỆN
+
+Bước 1: Truy cập Amazon SNS trên AWS Console.
+
+Bước 2: Tạo Topic eventqr-ticket-notify.
+- Chọn loại Standard.
+- Đặt Display name là EventQR Notification.
+
+Bước 3: Tạo Email Subscription.
+- Chọn Protocol là Email.
+- Nhập địa chỉ email nhận thông báo.
+
+Bước 4: Mở hộp thư và nhấn Confirm subscription để xác nhận.
+
+Bước 5: Kiểm tra Subscription có trạng thái Confirmed.
+
+Bước 6: Chọn Publish message để gửi thử thông báo.
+- Subject: EventQR - Test Notification
+- Message: This is a test notification from EventQR using Amazon SNS.
+
+Bước 7: Kiểm tra Gmail để xác nhận đã nhận được email.
+
+4. KẾT QUẢ
+
+- Tạo SNS Topic thành công.
+- Tạo Email Subscription thành công.
+- Email Subscription có trạng thái Confirmed.
+- Publish message thành công.
+- Gmail nhận được email thử nghiệm từ EventQR Notification.
+
+5. ẢNH BẰNG CHỨNG
+
+Thư mục lưu: evidence/04-sns/
+
+01-sns-topic-created.jpg
+Nội dung: SNS Topic eventqr-ticket-notify đã tạo thành công.
+
+02-sns-email-subscription.jpg
+Nội dung: Danh sách Email Subscription trong AWS Console.
+
+03-sns-email-confirmed.jpg
+Nội dung: Trang xác nhận Subscription thành công.
+
+04-sns-message-published.jpg
+Nội dung: AWS Console xác nhận gửi thử thông báo.
+
+05-sns-email-received.jpg
+Nội dung: Gmail nhận được email thử nghiệm.
+
+6. TRẠNG THÁI
+
+ĐÃ HOÀN THÀNH
+
+- Tạo SNS Topic.
+- Đăng ký Email Subscription.
+- Xác nhận email.
+- Gửi thử thông báo.
+- Kiểm tra email nhận được trong Gmail.
+
+Amazon SNS đã hoàn thành phần thiết lập và kiểm tra gửi email cơ bản cho hệ thống EventQR.
+
+Lưu ý: Việc gửi email hiện tại là thử nghiệm thủ công bằng Publish message. Chưa tích hợp SNS với AWS Lambda.

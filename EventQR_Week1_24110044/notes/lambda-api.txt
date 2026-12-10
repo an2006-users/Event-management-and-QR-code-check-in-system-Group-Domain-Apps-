@@ -1,0 +1,87 @@
+AWS LAMBDA
+
+Mục tiêu:
+
+Tạo hàm Lambda xử lý yêu cầu cho hệ thống EventQR.
+
+Kiểm tra khả năng thực thi Lambda độc lập trước khi kết nối API Gateway.
+
+Cấu hình:
+
+Function name: eventqr-hello-fn
+
+Runtime: Python 3.12
+
+Architecture: x86_64
+
+Region: us-east-1
+
+Kiểm tra:
+
+Deploy mã nguồn Lambda.
+
+Tạo test event và thực thi.
+
+Kết quả mong đợi: Execution Succeeded, statusCode = 200.
+
+AMAZON API GATEWAY
+
+Mục tiêu:
+
+Tạo HTTP API để bên ngoài có thể gửi yêu cầu đến Lambda.
+
+Kết nối API Gateway với Lambda của EventQR.
+
+Cấu hình:
+
+API name: eventqr-http-api
+
+API type: HTTP API
+
+Integration type: Lambda
+
+Lambda function: eventqr-hello-fn
+
+Route method: GET
+
+Route path: /hello
+
+Stage: $default
+
+Auto-deploy: Enabled
+
+Region: us-east-1
+
+Kiểm tra:
+
+Truy cập Invoke URL kèm đường dẫn /hello.
+
+API Gateway chuyển yêu cầu đến Lambda.
+
+Lambda trả về dữ liệu JSON.
+
+Kết quả mong đợi: success = true.
+
+MINH CHỨNG
+
+Thư mục: evidence/06-lambda-api/
+
+01-lambda-created.jpg
+
+02-lambda-code.jpg
+
+03-lambda-test-success.jpg
+
+04-lambda-cloudwatch.jpg
+
+05-api-created.jpg
+
+06-api-route.jpg
+
+07-api-response.jpg
+
+TRẠNG THÁI
+
+Chỉ đánh dấu hoàn thành Lambda khi test thành công.
+
+Chỉ đánh dấu hoàn thành API Gateway khi gọi endpoint thành công và nhận được JSON phản hồi.

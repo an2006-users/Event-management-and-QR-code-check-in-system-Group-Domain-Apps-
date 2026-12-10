@@ -1,0 +1,69 @@
+###Mục đích
+
+Khởi tạo môi trường AWS Academy Learner Lab và xác nhận tài khoản có thể truy cập các dịch vụ AWS thông qua AWS CloudShell và AWS CLI.
+
+###Cấu hình
+
+Project: EventQR
+
+Thành viên: Vạn Thành Phát
+
+MSSV: 24110044
+
+AWS Account ID: 851725565467
+
+Region: us-east-1 (US East – N. Virginia)
+
+IAM Role: voclabs
+
+Công cụ: AWS Management Console, AWS CloudShell, AWS CLI
+
+Ngày thực hiện: 08/12/2026
+
+Các bước thực hiện
+
+Truy cập AWS Academy Learner Lab.
+
+Nhấn Start Lab để khởi động môi trường AWS.
+
+Mở AWS Management Console.
+
+Chọn Region US East (N. Virginia) – us-east-1.
+
+Mở AWS CloudShell.
+
+Chạy lệnh aws sts get-caller-identity để kiểm tra thông tin tài khoản.
+
+Chạy lệnh echo $AWS_DEFAULT_REGION để kiểm tra Region.
+
+Chạy lệnh date để xác định thời gian thực hiện.
+
+Chạy lệnh aws sts get-caller-identity --query Arn --output text để kiểm tra IAM ARN.
+
+###Kết quả kiểm tra
+
+Lấy được AWS Account ID: 851725565467.
+
+Xác định được IAM Role: voclabs.
+
+Region được thiết lập thành công: us-east-1.
+
+Lệnh kiểm tra ngày giờ hoạt động bình thường.
+
+AWS CLI xác thực tài khoản thành công.
+
+Không phát sinh lỗi trong quá trình kiểm tra.
+
+Lỗi gặp phải
+
+Không phát sinh lỗi trong quá trình thực hiện.
+
+###Ảnh bằng chứng
+
+01-account-identity and region-time.jpg Kết quả kiểm tra AWS Account ID và IAM ARN và kết quả kiểm tra Region và thời gian thực hiện.
+
+Thư mục lưu: evidence/01-account/
+
+###Trạng thái
+
+HOÀN THÀNH

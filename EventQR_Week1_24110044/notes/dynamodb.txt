@@ -1,0 +1,129 @@
+MỤC ĐÍCH
+
+Sử dụng Amazon DynamoDB để lưu trữ và quản lý dữ liệu cho hệ thống EventQR, bao gồm thông tin sự kiện, vé tham dự và danh sách vé bị thu hồi.
+
+CẤU HÌNH
+
+Tạo 3 bảng DynamoDB:
+
+eventqr-events
+Partition key: eventId (String)
+Chức năng: Lưu thông tin sự kiện.
+
+eventqr-tickets
+Partition key: ticketId (String)
+Chức năng: Lưu thông tin vé tham dự.
+
+eventqr-blocklist
+Partition key: ticketId (String)
+Chức năng: Lưu danh sách vé bị thu hồi.
+
+Cấu hình bổ sung:
+
+Billing mode: On-demand (PAY_PER_REQUEST).
+Cho phép DynamoDB đáp ứng nhu cầu đọc và ghi dữ liệu thay đổi.
+
+GSI: eventId-index.
+Được tạo trên bảng eventqr-tickets, sử dụng eventId làm Partition key và Projection All. Hỗ trợ truy vấn danh sách vé theo sự kiện.
+
+PITR: Bật trên bảng eventqr-tickets.
+Hỗ trợ khôi phục dữ liệu trong vòng 35 ngày.
+
+TTL: Bật trên bảng eventqr-blocklist.
+Sử dụng thuộc tính expiresAt để tự động xóa các bản ghi hết hạn.
+
+Tags:
+Project = EventQR
+Owner = 24110044
+Environment = dev
+
+CÁC BƯỚC THỰC HIỆN
+
+Bước 1: Truy cập Amazon DynamoDB tại Region us-east-1.
+
+Bước 2: Tạo bảng eventqr-events với Partition key eventId.
+
+Bước 3: Tạo bảng eventqr-tickets với Partition key ticketId.
+
+Bước 4: Tạo GSI eventId-index với Partition key eventId và Projection All.
+
+Bước 5: Tạo bảng eventqr-blocklist với Partition key ticketId.
+
+Bước 6: Bật PITR cho bảng eventqr-tickets.
+
+Bước 7: Bật TTL cho bảng eventqr-blocklist với thuộc tính expiresAt.
+
+Bước 8: Gắn Tags để phân loại và quản lý tài nguyên.
+
+KẾT QUẢ KIỂM TRA
+
+Đã tạo 3 bảng DynamoDB thành công.
+
+Đã cấu hình GSI eventId-index.
+
+PITR của eventqr-tickets: On.
+
+Thời gian khôi phục: 35 ngày.
+
+TTL của eventqr-blocklist: On.
+
+Thuộc tính TTL: expiresAt.
+
+Billing mode: On-demand.
+
+Đã thiết lập Tags cho tài nguyên.
+
+LỖI GẶP PHẢI
+
+Không ghi nhận lỗi trong quá trình tạo bảng và cấu hình DynamoDB.
+
+ẢNH BẰNG CHỨNG
+
+Thư mục lưu: evidence/03-dynamodb/
+
+01-dynamodb-events-created.jpg
+Nội dung: Bảng eventqr-events đã tạo thành công.
+
+02-dynamodb-tickets-created.jpg
+Nội dung: Bảng eventqr-tickets đã tạo thành công.
+
+03-dynamodb-tickets-index.jpg
+Nội dung: GSI eventId-index.
+
+04-dynamodb-blocklist-created.jpg
+Nội dung: Bảng eventqr-blocklist đã tạo thành công.
+
+05-dynamodb-tickets-pitr.jpg
+Nội dung: PITR đã bật cho bảng eventqr-tickets.
+
+06-dynamodb-blocklist-ttl.jpg
+Nội dung: TTL đã bật với thuộc tính expiresAt.
+
+07-dynamodb-events-tags.jpg
+Nội dung: Tags của bảng eventqr-events.
+
+08-dynamodb-tickets-tags.jpg
+Nội dung: Tags của bảng eventqr-tickets.
+
+09-dynamodb-blocklist-tags.jpg
+Nội dung: Tags của bảng eventqr-blocklist.
+
+TRẠNG THÁI
+
+ĐÃ HOÀN THÀNH
+
+Đã hoàn thành thiết lập Amazon DynamoDB cho hệ thống EventQR:
+
+Tạo thành công 3 bảng dữ liệu.
+
+Cấu hình GSI eventId-index.
+
+Bật PITR cho eventqr-tickets.
+
+Bật TTL cho eventqr-blocklist.
+
+Thiết lập Tags để quản lý tài nguyên.
+
+Hoàn thành cấu hình DynamoDB trên AWS Console.
+
+DynamoDB sẵn sàng được sử dụng trong các bước triển khai tiếp theo của hệ thống EventQR.
