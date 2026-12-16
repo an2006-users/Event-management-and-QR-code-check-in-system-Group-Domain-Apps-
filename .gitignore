@@ -1,0 +1,28 @@
+# Bí mật – KHÔNG commit
+.env
+.env.*
+*.pem
+*.key
+credentials
+secrets*.json
+.api_url
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Đóng gói Lambda / build
+*.zip
+build/
+.aws-sam/
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
