@@ -1,0 +1,60 @@
+EVENTQR WEEK 2 - API THỐNG KÊ SỰ KIỆN
+
+KẾT QUẢ WEEK 2
+- `GET /stats?eventId=eve00f46839a` trả HTTP 200; registered=1, checkedIn=1, checkInRate=1.0 và cả hai counters bằng 1.
+- API stats truy vấn event và GSI tickets trong DynamoDB; lần HTTP 400 trước đó được giữ trong ghi nhận riêng.
+
+1. MỤC ĐÍCH
+- Trả số vé đăng ký, check-in và tỷ lệ check-in theo event.
+- Đối chiếu kết quả tính từ ticket với counter lưu trên event.
+
+2. DỊCH VỤ VÀ ĐIỀU KIỆN
+- API Gateway HTTP API route GET /stats.
+- Lambda eventqr-stats.
+- DynamoDB eventqr-events và GSI eventId-index trên eventqr-tickets.
+- Query phải có eventId trong query string.
+
+3. THAO TÁC VÀ LỆNH
+- Lần kiểm tra thành công được ghi nhận với URL: GET /stats?eventId=eve00f46839a.
+- Worklog ghi nhận GET /stats?eventId=eve00f46839a; file 01 giữ lệnh curl mẫu.
+- Lệnh GET mẫu trong file cũ (không làm thay đổi AWS):
+
+   API="https://b0y8may98a.execute-api.us-east-1.amazonaws.com"
+   EVENT_ID="eve00f46839a"
+   curl -sS -i "$API/stats?eventId=$EVENT_ID"
+
+- File cũ cũng có command get-item mẫu để đọc counters:
+
+   aws dynamodb get-item --table-name eventqr-events \
+     --key '{"eventId":{"S":"eve00f46839a"}}' \
+     --projection-expression "eventId, #n, capacity, registeredCount, checkedInCount" \
+     --expression-attribute-names '{"#n":"name"}' \
+     --region us-east-1 --output json
+- Source trả HTTP 400 với error `Thieu eventId` nếu query parameter thiếu/rỗng; event không tồn tại trả 404. Nguyên nhân HTTP 400 trước đó không được ghi trong worklog.
+
+4. KẾT QUẢ THỰC TẾ ĐÃ ĐƯỢC XÁC NHẬN
+- HTTP 200 cho event eve00f46839a.
+- name: Hoi thao Cloud.
+- capacity: 100.
+- registered: 1.
+- checkedIn: 1.
+- checkInRate: 1.0.
+- registeredCount: 1 và checkedInCount: 1.
+- Em xác nhận eventqr-events có hai counter khớp response.
+- Lần trước từng có HTTP 400; nguyên nhân cụ thể không được ghi lại.
+
+5. KIỂM TRA VÀ LỖI
+- Xác nhận request có query string eventId đúng tên và value.
+- Nếu response là 400 Thieu eventId, đối chiếu request URL, API route/integration và queryStringParameters trong Lambda event/log.
+- Nếu response 404, đối chiếu eventId trong eventqr-events.
+- Nếu lỗi query GSI, cần error/log thực tế và cấu hình index; hiện chưa có lỗi cụ thể được ghi nhận.
+- Không có thao tác AWS nào được chạy lại trong lúc tách notes.
+
+6. ẢNH MINH CHỨNG
+- evidence/week2/08-statistics/W2-15-stats.jpg
+Ảnh được lưu tại đường dẫn trên.
+
+7. KẾT QUẢ
+- HTTP 200 và giá trị response: theo Worklog/evidence.
+- Lỗi 400 trước đó được ghi nhận; nguyên nhân không có trong worklog.
+- Workspace không có cấu hình hoặc bản xuất CloudWatch API invocation metrics.

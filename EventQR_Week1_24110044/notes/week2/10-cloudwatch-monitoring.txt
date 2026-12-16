@@ -1,0 +1,54 @@
+EVENTQR WEEK 2 - CLOUDWATCH LOGS VÀ MONITORING
+
+KẾT QUẢ WEEK 2
+- Đã theo dõi CloudWatch Logs, mở log streams và ghi nhận Lambda REPORT cho check-in/stats.
+- Ảnh cho thấy các Duration/Memory cụ thể bên dưới. Metrics, alarms và dashboard được phân biệt với Logs/REPORT; tài liệu không gán cấu hình chưa có trong source.
+
+1. MỤC ĐÍCH
+- Ghi nhận log Lambda phục vụ kiểm tra invocation và điều tra lỗi.
+- Phân biệt Logs với Metrics, alarms và dashboards.
+
+2. DỊCH VỤ VÀ VỊ TRÍ
+- Amazon CloudWatch > Logs > Log groups.
+- Các Lambda Week 2: eventqr-register, eventqr-generate-qr, eventqr-checkin, eventqr-stats.
+- Log group theo quy ước Lambda có dạng /aws/lambda/<function-name>.
+- Workspace không có cấu hình CloudWatch Metrics, alarms hoặc dashboards.
+
+3. THAO TÁC ĐÃ ĐƯỢC GHI NHẬN
+- Các file ảnh CloudWatch Week 2 được lưu tại những đường dẫn liệt kê bên dưới.
+- Worklog/evidence ghi nhận CloudWatch của Lambda `eventqr-checkin` có hai log streams.
+- Ảnh check-in hiển thị REPORT Duration 315.12 ms, Billed Duration 873 ms, Memory Size 256 MB, Max Memory Used 91 MB và Init Duration 557.80 ms.
+- Ảnh stats hiển thị REPORT Duration 177.77 ms, Billed Duration 697 ms, Memory Size 256 MB, Max Memory Used 91 MB và Init Duration 519.23 ms.
+- Worklog còn ghi Duration 334.93 ms; giá trị này không xuất hiện trong hai ảnh REPORT check-in.
+- Inventory hiện tại có các file:
+  evidence/week2/09-monitoring/W2-12-cloudwatch-log-groups.jpg
+  evidence/week2/09-monitoring/W2-13-cloudwatch-checkin-logs.jpg
+  evidence/week2/09-monitoring/W2-14-cloudwatch-stats-logs.jpg
+  evidence/week2/09-monitoring/W2-15-cloudwatch-log-streams.jpg
+  evidence/week2/09-monitoring/W2-16-cloudwatch-report.jpg
+  evidence/week2/09-monitoring/W2-16b-cloudwatch-report.jpg
+- Ảnh `W2-12` hiển thị retentionInDays `None` cho các log group; hai ảnh `W2-16` và `W2-16b` hiển thị cùng REPORT check-in 315.12 ms.
+- Worklog không ghi command CloudWatch cụ thể.
+
+4. HƯỚNG DẪN GHI NHẬN KHI CÓ KẾT QUẢ
+AWS Console:
+1. Chọn đúng Region us-east-1.
+2. Mở CloudWatch > Logs > Log groups.
+3. Chọn đúng function/log group và log stream theo invocation cần ghi nhận.
+4. Ghi tên function, khoảng thời gian, request ID nếu có và thông tin error an toàn.
+5. Không ghi Secret Value, qrPayload, email hay URL presigned vào note/screenshot.
+
+Nếu ghi Metrics:
+- Ghi rõ namespace, metric name, time range và dimension; không thay tên metric bằng suy đoán.
+- Alarm/dashboard được phân biệt với Lambda REPORT trong tài liệu.
+- Tài liệu Week 1 ghi CloudWatch Logs/Log Stream; workspace không có cấu hình Metrics, alarm hoặc dashboard.
+
+5. LỖI VÀ KẾT QUẢ
+- Worklog không ghi lỗi CloudWatch Week 2 cụ thể.
+- Hai log streams và các giá trị REPORT nêu trên do em cung cấp.
+- CloudWatch Metrics (time-series), alarms và dashboard không có cấu hình tương ứng trong workspace. Các giá trị Lambda REPORT là dữ liệu invocation, không phải cấu hình Metrics/alarms/dashboard riêng.
+
+6. KẾT QUẢ
+- Các đường dẫn file ảnh CloudWatch được ghi trong inventory.
+- Hai log streams và các giá trị REPORT: theo Worklog/evidence.
+- Workspace không có cấu hình Metrics, alarms và dashboard.

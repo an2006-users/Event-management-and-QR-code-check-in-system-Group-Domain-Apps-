@@ -1,0 +1,369 @@
+EVENTQR WEEK 2 - HƯỚNG DẪN CHUẨN BỊ, LAMBDA VÀ API GATEWAY
+
+KẾT QUẢ WEEK 2
+- Đã chuẩn bị AWS Academy Learner Lab/CloudShell tại us-east-1; đã triển khai bốn Lambda nghiệp vụ và API Gateway eventqr-api.
+- Các thao tác triển khai và kết quả được ghi trong Worklog, ảnh evidence và các mục tổng kết bên dưới. Lệnh ví dụ trong tài liệu phục vụ tham khảo, không thay thế lịch sử command thực tế.
+
+Mục đích
+- Chuẩn bị AWS Academy Learner Lab, CloudShell và đúng Region.
+- Kiểm tra Lambda và API Gateway trước khi thử nghiệm nghiệp vụ.
+- Hướng dẫn này là tài liệu thao tác, không phải nhật ký. Lệnh bên dưới là lệnh mẫu, không phải lịch sử command đã chạy; không có lệnh AWS nào được chạy trong lần rà soát tài liệu này.
+
+Điều kiện cần chuẩn bị
+- Được cấp quyền vào AWS Academy Learner Lab và biết cách mở AWS Console.
+- Lab đang hoạt động; chọn Region us-east-1.
+- AWS CLI đã được CloudShell cung cấp. Không ghi access key, token, Secret Value hoặc output chứa Account ID vào tài liệu.
+- Source Week 2 trong workspace có các thư mục lambdas/, scripts/ và infra/.
+- Không deploy hoặc teardown trong lúc rà soát tài liệu. Script có thể tạo, cập nhật hoặc xóa tài nguyên AWS; chỉ chạy khi được phép và đã kiểm tra đúng tài khoản/Region.
+
+Dịch vụ và vị trí thao tác
+- AWS Console: https://console.aws.amazon.com/
+- AWS CloudShell: biểu tượng CloudShell trên thanh AWS Console.
+- Lambda: Console > Services > Lambda > Functions.
+- API Gateway: Console > Services > API Gateway > APIs > eventqr-api > Routes.
+- CloudWatch: Console > Services > CloudWatch > Logs > Log groups.
+- Region cần chọn ở góc trên bên phải: US East (N. Virginia), us-east-1.
+
+Bước 1 - Mở và kiểm tra Learner Lab
+1. Đăng nhập AWS Academy, bắt đầu Learner Lab và mở AWS Console.
+2. Chọn Region us-east-1.
+3. Mở CloudShell, đợi prompt sẵn sàng rồi chạy:
+
+   aws sts get-caller-identity
+   aws configure get region
+
+Giải thích:
+- Lệnh đầu tiên đọc danh tính của phiên AWS CLI hiện tại; không đưa output Account/ARN vào tài liệu công khai.
+- Lệnh thứ hai xem Region được cấu hình trong AWS CLI. Nếu chưa là us-east-1, các lệnh mẫu bên dưới đều truyền --region us-east-1.
+
+Kết quả mong đợi và xác minh:
+- CloudShell chạy được AWS CLI và danh tính được xác thực.
+- Kiểm tra Region cả trên Console và lệnh CLI; không mặc định rằng hai nơi luôn trùng nhau.
+
+Bước 2 - Kiểm tra Lambda
+1. Vào Lambda > Functions, kiểm tra các function:
+   eventqr-register
+   eventqr-generate-qr
+   eventqr-checkin
+   eventqr-stats
+2. Mở từng function để xem runtime, handler, last modified và tab Monitor.
+3. Trong Configuration > Environment variables, chỉ kiểm tra tên biến và giá trị có được cấu hình; không chụp/ghi giá trị Secret hoặc credential.
+4. Trong Configuration > Permissions, kiểm tra execution role và quyền tối thiểu cần thiết cho DynamoDB, S3, SNS, Secrets Manager và Lambda invoke.
+5. Source dùng module eventqr_common.py và package qrcode. Xác nhận artifact thực tế có module/package này; không kết luận package đã deploy chỉ từ source local.
+
+Deploy script có trong workspace:
+- Script deploy: `infra/week2_deploy.sh`; script teardown: `infra/week2_teardown.sh`. Script deploy tạo package từ `lambdas/`, cài `qrcode==7.4.2` và `pypng==0.20220715.0` cho generate-QR, sau đó tạo/cập nhật bốn Lambda và các route API.
+- Comment trong script ghi cú pháp `bash infra/week2_deploy.sh <MSSV> [ten-bucket]`. Đây là cú pháp trong source, không phải bằng chứng về command line đã chạy.
+- Worklog và ảnh `evidence/week2/01-preparation/W2-01-deploy.jpg` ghi nhận các tài nguyên Week 2 đã được triển khai.
+- Script ghi API URL bằng `> .api_url`; chạy lại có thể ghi đè file hiện có. Không chạy lại chỉ để xác minh tài liệu và không thay đổi script trong phạm vi này.
+- Script tự đóng gói vào thư mục tạm khi chạy; không có package triển khai lưu riêng trong workspace. Chưa xác minh source local có trùng phiên bản đang chạy trên AWS.
+
+Bước 3 - Kiểm tra routes và stage API Gateway (lệnh chỉ đọc)
+1. Vào API Gateway > APIs > eventqr-api > Routes và đối chiếu:
+   POST /events
+   POST /register
+   GET /tickets/{id}/qr
+   POST /checkin
+   GET /stats
+2. Xem từng route để xác nhận Integration target, method và authorization.
+3. Vào Stages, xác nhận stage và trạng thái auto-deploy; không suy ra stage từ base URL.
+4. Có thể đọc routes bằng AWS CLI:
+
+   aws apigatewayv2 get-routes --api-id b0y8may98a --region us-east-1 --query "Items[].RouteKey" --output table
+   aws apigatewayv2 get-stages --api-id b0y8may98a --region us-east-1 --output table
+   aws apigatewayv2 get-integrations --api-id b0y8may98a --region us-east-1 --output table
+
+Giải thích:
+- Ba lệnh trên đọc danh sách routes, stages và integration của HTTP API; không thay đổi cấu hình.
+- Đối chiếu integration ID với route trên Console. Danh sách routes một mình không chứng minh mọi route đã trỏ đúng Lambda.
+- API base URL đã được cung cấp: https://b0y8may98a.execute-api.us-east-1.amazonaws.com
+
+Ảnh minh chứng
+- Ảnh đã có: W2-00b-learner-lab.jpg, W2-00c-cloudshell-ready.jpg, W2-01-deploy.jpg, W2-02-lambda-functions.jpg, W2-03-api-routes.jpg.
+- Thư mục minh chứng: evidence/week2/01-preparation/
+- Các file ảnh trên được lưu tại inventory; tên và đường dẫn được giữ nguyên.
+
+Lỗi thường gặp và xử lý
+- AWS CLI AccessDenied/ExpiredToken: kiểm tra Learner Lab còn hoạt động, dùng profile/Console đúng và Region; không dán credential vào chat.
+- Function hiển thị nhưng invocation lỗi: xem tab Monitor và CloudWatch log group; không kết luận chỉ từ tên function.
+- API route có nhưng integration không rõ: kiểm tra route detail và integration ID; không deploy hay sửa route nếu chưa được phê duyệt.
+- Trước khi dùng script deploy/teardown, đọc toàn bộ nội dung và xác nhận tác động; không ghi cú pháp trong source như thể đó là command đã chạy.
+
+
+EVENTQR WEEK 2 - HƯỚNG DẪN TẠO EVENT VÀ ĐĂNG KÝ VÉ
+
+Mục đích
+- Tạo event có capacity, thời gian và địa điểm.
+- Đăng ký người tham dự và nhận Ticket ID/QR URL.
+
+Điều kiện cần chuẩn bị
+- Learner Lab đang hoạt động tại us-east-1.
+- API Gateway route POST /events và POST /register đã được kiểm tra.
+- Biết Event ID dùng để đăng ký; email test phải là địa chỉ được phép sử dụng.
+- Các POST dưới đây tạo dữ liệu thật. Chỉ chạy khi chủ động chấp nhận tạo event/vé mới; không chạy lại chỉ để lặp lại screenshot.
+
+Dịch vụ và vị trí thao tác
+- API Gateway: https://b0y8may98a.execute-api.us-east-1.amazonaws.com
+- DynamoDB: Console > Services > DynamoDB > Tables > eventqr-events hoặc eventqr-tickets.
+- Lambda register: Console > Lambda > Functions > eventqr-register.
+- CloudShell: AWS Console > CloudShell.
+
+Bước 1 - Đặt API base URL trong CloudShell
+
+   API="https://b0y8may98a.execute-api.us-east-1.amazonaws.com"
+   REGION="us-east-1"
+
+Giải thích: gán URL và Region vào biến shell để tránh lặp lại chuỗi; lệnh này chỉ thay đổi shell hiện tại.
+
+Bước 2 - Tạo event (chỉ khi cần tạo event mới)
+
+   curl -sS -X POST "$API/events" \
+     -H 'content-type: application/json' \
+     --data '{"name":"EventQR test","venue":"Hoi truong A","startAt":"2026-12-20T08:00:00+07:00","capacity":100}'
+
+Giải thích:
+- POST gửi JSON đến route tạo event.
+- Source yêu cầu name, venue, startAt ISO 8601 và capacity số nguyên dương.
+- Request này tạo một record mới; không sử dụng lại cho event đã tồn tại nếu không muốn tạo thêm.
+
+Kết quả mong đợi:
+- HTTP 201 và JSON có eventId.
+- Source tạo registeredCount=0 và checkedInCount=0. Xác minh record bằng DynamoDB Console > eventqr-events, đọc đúng eventId.
+- Nếu HTTP 400, kiểm tra trường bắt buộc, định dạng startAt và capacity > 0.
+
+Bước 3 - Đăng ký vé (chỉ khi cần tạo ticket mới)
+Thay EVENT_ID và TEST_EMAIL bằng giá trị được phép sử dụng:
+
+   EVENT_ID="EVENT_ID_CAN_DANG_KY"
+   TEST_EMAIL="DIA_CHI_EMAIL_TEST"
+   curl -sS -X POST "$API/register" \
+     -H 'content-type: application/json' \
+     --data "{\"eventId\":\"$EVENT_ID\",\"fullName\":\"EventQR Test\",\"email\":\"$TEST_EMAIL\"}"
+
+Giải thích:
+- Request gửi eventId, fullName và email.
+- Source reserve capacity bằng conditional update trước khi tạo ticket; khi hết chỗ, API trả 409.
+- Source trả HTTP 201 cùng ticketId và qrUrl, sau đó invoke Lambda generate-qr bất đồng bộ.
+- Không ghi email thật vào tài liệu hoặc ảnh chia sẻ công khai.
+
+Kết quả em đã xác nhận cho lần chạy trước:
+- Event ID eve00f46839a; Ticket ID tk0088151e0d3f4734; đăng ký trả HTTP 201 và có qrUrl.
+- Đây là kết quả đã xác nhận, không phải kết quả của các lệnh mẫu nếu chưa chạy lại.
+
+Ảnh minh chứng
+- Tạo event: W2-04-post-events.jpg
+- Đăng ký: W2-05-post-register.jpg
+- Thư mục: evidence/week2/02-registration/
+- Ảnh đăng ký có thể hiển thị thông tin người tham dự; cần kiểm tra quyền riêng tư trước khi chia sẻ.
+
+Lỗi thường gặp và xử lý
+- HTTP 400: xem body lỗi và đảm bảo JSON hợp lệ, đủ trường.
+- HTTP 404: kiểm tra Event ID có trong eventqr-events.
+- HTTP 409 hết chỗ: không tăng capacity thủ công; xác minh capacity và registeredCount trên event.
+- HTTP 201 nhưng QR/email chưa có ngay: generate-qr được invoke bất đồng bộ; đợi một khoảng ngắn rồi kiểm tra ticket/S3/SNS, không coi response 201 là bằng chứng QR đã sẵn sàng.
+
+
+EVENTQR WEEK 2 - HƯỚNG DẪN QR, S3 VÀ SNS
+
+Mục đích
+- Kiểm tra chuỗi QR ký HMAC, ảnh PNG trên S3 và email thông báo SNS.
+
+Điều kiện cần chuẩn bị
+- Đã có ticket hợp lệ từ POST /register.
+- Lambda generate-qr đã được deploy với dependency và environment phù hợp.
+- Không đọc, hiển thị, sao chép hoặc chụp Secret Value; source kỳ vọng secret JSON có kid và key.
+- Bucket do environment QR_BUCKET cung cấp; em đã xác nhận bucket là eventqr-24110044-851725565467-2026.
+
+Dịch vụ và vị trí thao tác
+- API Gateway: GET /tickets/{id}/qr.
+- Lambda: eventqr-generate-qr.
+- S3: Console > Services > S3 > Buckets > eventqr-24110044-851725565467-2026 > Objects.
+- SNS: Console > Services > Simple Notification Service (SNS) > Topics > eventqr-ticket-notify > Subscriptions.
+- Secrets Manager: Console > Services > Secrets Manager > Secrets > eventqr/hmac-key. Chỉ xem metadata, không chọn Retrieve secret value.
+
+Bước 1 - Kiểm tra QR qua link ticket
+Trong CloudShell gán ticket ID hợp lệ:
+
+   API="https://b0y8may98a.execute-api.us-east-1.amazonaws.com"
+   TICKET="TICKET_ID_DUOC_PHEP_KIEM_TRA"
+   curl -sS -o /dev/null -w 'HTTP %{http_code}\n' "$API/tickets/$TICKET/qr"
+
+Giải thích:
+- Handler dự kiến trả HTTP 302 và redirect sang S3 presigned URL khi ảnh QR đã sẵn sàng.
+- Lệnh không in header Location để tránh lộ URL ký tạm thời.
+- Để xem QR, mở qrUrl trả về lúc đăng ký trong trình duyệt có kiểm soát; không dán presigned URL vào tài liệu.
+
+Bước 2 - Kiểm tra object S3 (lệnh chỉ đọc)
+
+   EVENT_ID="EVENT_ID_CUA_TICKET"
+   aws s3 ls "s3://eventqr-24110044-851725565467-2026/qr/$EVENT_ID/" --region us-east-1
+
+Giải thích:
+- Lệnh liệt kê object trong prefix event; theo source key có dạng qr/{eventId}/{ticketId}.png.
+- Lệnh không tải/xóa/sửa object. Xác minh tên bucket, prefix và ticket id trên Console.
+
+Bước 3 - Kiểm tra SNS email
+1. Mở SNS topic eventqr-ticket-notify và xem subscription email có trạng thái Confirmed hay không.
+2. Kiểm tra hộp thư email test và subject `[EventQR] Ve tham du su kien`.
+3. Đối chiếu Ticket ID và link QR; không chia sẻ email có unsubscribe URL, địa chỉ người nhận hoặc signed URL.
+4. Source publish SNS sau khi tạo QR và update metadata ticket; delivery email thực tế phụ thuộc subscription và cấu hình SNS.
+
+Bước 4 - Đối chiếu metadata ticket
+- DynamoDB > Tables > eventqr-tickets > Explore table items.
+- Tìm theo partition key ticketId; nếu đã tạo QR, xem qrKey, kid và qrPayload theo quyền cần thiết.
+- Không sao chép qrPayload/signature ra chat hoặc tài liệu; chuỗi QR có thể được dùng để check-in.
+
+Kết quả em đã xác nhận cho lần chạy trước:
+- QR tạo và hiển thị; object đã được lưu S3; email SNS đã nhận.
+- Ảnh hiện có theo inventory: evidence/week2/03-qr-generation/W2-06-anh-qr.jpg và evidence/week2/03-qr-generation/W2-07-s3-qr.jpg; email: evidence/week2/04-sns-notification/W2-08-email-ve.jpg.
+- Tên file và thư mục được ghi theo inventory hiện có.
+
+Lỗi thường gặp và xử lý
+- GET QR trả 404 khi ảnh đang tạo: đợi một vài giây, xem qrKey và CloudWatch logs của generate-qr.
+- S3 AccessDenied: kiểm tra execution role, QR_BUCKET và region; không mở bucket công khai làm cách xử lý.
+- SNS không gửi email: kiểm tra topic ARN, email subscription Confirmed và CloudWatch; không gửi lại đến địa chỉ không được phép.
+- Ảnh Secrets Manager hiện có thể hiện schema kid/key phù hợp với source; notes/secrets-manager.txt cũ mô tả hmacKey. Một ảnh testing hiển thị Secret Value, vì vậy không phát hành ảnh đó và không sao chép khóa vào tài liệu/chat.
+
+
+EVENTQR WEEK 2 - HƯỚNG DẪN CHECK-IN VÀ KIỂM THỬ ĐỒNG THỜI
+
+Mục đích
+- Xác minh QR, cập nhật ticket một lần và từ chối check-in trùng.
+
+Điều kiện cần chuẩn bị
+- Dùng ticket test được phép và chưa check-in. Mỗi lần test thành công sẽ làm ticket chuyển sang CHECKED_IN.
+- API route POST /checkin và Lambda eventqr-checkin đã được kiểm tra.
+- Có CloudShell và AWS CLI; không chạy lại với ticket đã check-in.
+- Script scripts/loadtest/double_checkin.sh gửi request thật và đọc qrPayload từ DynamoDB; không phải test chỉ đọc.
+
+Dịch vụ và vị trí thao tác
+- API Gateway > eventqr-api > Routes > POST /checkin.
+- Lambda > eventqr-checkin > Monitor.
+- DynamoDB > Tables > eventqr-tickets / eventqr-events.
+- CloudWatch > Logs > Log groups > /aws/lambda/eventqr-checkin.
+- CloudShell tại thư mục có script.
+
+Bước 1 - Kiểm tra ticket trước khi test (lệnh chỉ đọc)
+
+   TICKET="TICKET_ID_TEST_CHUA_CHECKIN"
+   aws dynamodb get-item --table-name eventqr-tickets \
+     --key "{\"ticketId\":{\"S\":\"$TICKET\"}}" \
+     --projection-expression "ticketId, eventId, #s, checkedInAt, gateId" \
+     --expression-attribute-names '{"#s":"status"}' \
+     --region us-east-1 --output json
+
+Xác nhận status là ISSUED và chưa có checkedInAt. Nếu ticket đã check-in, dùng ticket test khác; không xóa hay sửa item để reset test.
+
+Bước 2 - Chuẩn bị file API cho script
+- Script đọc API base URL từ file `.api_url` trong working directory.
+- Kiểm tra thư mục hiện tại và file đã tồn tại trước khi tạo; tránh ghi đè file có sẵn.
+- Đây là LỆNH MẪU. Lệnh tạo file chỉ ghi khi `.api_url` chưa tồn tại:
+
+   if [ ! -e .api_url ] && [ ! -L .api_url ]; then
+     printf '%s\n' 'https://b0y8may98a.execute-api.us-east-1.amazonaws.com' > .api_url
+   else
+     printf '%s\n' '.api_url đã tồn tại; không ghi đè.'
+   fi
+
+- Lệnh trên chỉ tạo file local `.api_url` trong CloudShell nếu file chưa tồn tại; nếu đã có thì in thông báo và bỏ qua. Lệnh không thay đổi AWS. Không commit file này nếu chưa xem lại git status.
+
+Bước 3 - Chạy kiểm thử hai request gần đồng thời
+- File trong workspace hiện tại: scripts/loadtest/double_checkin.sh.
+- Script comment ghi `bash loadtest/double_checkin.sh`; chỉ dùng đường dẫn này nếu CloudShell repo thật sự có thư mục loadtest/ ở thư mục hiện tại.
+- Nếu file nằm ở scripts/loadtest/, từ repo root dùng:
+
+   bash scripts/loadtest/double_checkin.sh "$TICKET"
+
+Giải thích:
+- Script đọc qrPayload từ eventqr-tickets, tạo hai request cùng QR với gate-A và gate-B, chạy curl nền và wait.
+- Script ghi response tạm thời vào /tmp/r1.json và /tmp/r2.json, sau đó in HTTP code/body.
+- Script không tự assert rằng kết quả phải gồm đúng một 200 và một 409; người vận hành cần đọc output.
+- Chỉ test ticket chưa sử dụng. Chạy lại cùng ticket sẽ không tạo lại kết quả cạnh tranh ban đầu.
+
+Kết quả mong đợi và đối chiếu
+- Một request HTTP 200, request còn lại HTTP 409 `ALREADY_CHECKED_IN`.
+- Ticket trong eventqr-tickets có status CHECKED_IN, checkedInAt và gateId từ request thắng.
+- Lần test đã được xác nhận: gate-B HTTP 200, gate-A HTTP 409; item có gateId=gate-B. Đây là kết quả của lần test đó, không phải kết quả lệnh mẫu chưa chạy.
+
+Ảnh minh chứng
+- W2-09-checkin-prepare.jpg -> evidence/week2/05-checkin/
+- W2-10-double-checkin.jpg -> evidence/week2/06-concurrent-checkin/
+- W2-11-dynamodb-ticket-after-checkin.jpg -> evidence/week2/07-dynamodb/
+- Ảnh DynamoDB có thể có email người tham dự; bảo vệ thông tin trước khi chia sẻ.
+
+Lỗi thường gặp và xử lý
+- Script không tìm thấy .api_url: chạy từ đúng thư mục và tạo file theo bước 2 sau khi kiểm tra.
+- `ResourceNotFound`/AccessDenied: kiểm tra table, region và role; không in qrPayload ra nơi công khai.
+- Cả hai request 409: ticket có thể đã check-in trước đó; đọc status và dùng ticket test mới.
+- Cả hai request không phải 200/409: lưu output, xem Lambda/CloudWatch và request body; không tự ý sửa item DynamoDB.
+- Số liệu checkedInCount có thể lệch nếu update ticket thành công nhưng cập nhật event counter thất bại; đối chiếu ticket và event record riêng.
+
+
+EVENTQR WEEK 2 - HƯỚNG DẪN THỐNG KÊ VÀ CLOUDWATCH
+
+Mục đích
+- Đọc thống kê event qua GET /stats và kiểm tra log Lambda để chẩn đoán lỗi.
+- Ảnh statistics hiển thị response HTTP 200 và counters bằng 1; ảnh monitoring hiển thị log groups, streams và Lambda REPORT.
+
+Điều kiện cần chuẩn bị
+- Event ID đúng; API Gateway route GET /stats được tạo và integration được kiểm tra.
+- AWS Console/CloudShell tại us-east-1.
+- Lệnh curl và AWS CLI bên dưới là lệnh đọc; không có API/AWS request nào được gọi khi soạn file này.
+
+Dịch vụ và vị trí thao tác
+- API Gateway > eventqr-api > Routes > GET /stats.
+- Lambda > eventqr-stats > Monitor.
+- DynamoDB > Tables > eventqr-events và eventqr-tickets > Indexes > eventId-index.
+- CloudWatch > Logs > Log groups > /aws/lambda/eventqr-stats.
+- API base URL: https://b0y8may98a.execute-api.us-east-1.amazonaws.com
+
+Bước 1 - Gọi stats với eventId (lệnh GET)
+
+   API="https://b0y8may98a.execute-api.us-east-1.amazonaws.com"
+   EVENT_ID="eve00f46839a"
+   curl -sS -i "$API/stats?eventId=$EVENT_ID"
+
+Giải thích:
+- eventId phải nằm trong query string; Lambda stats đọc `queryStringParameters.eventId`.
+- Không bỏ query param. Source trả HTTP 400 `Thieu eventId` nếu eventId rỗng/không có.
+- Nếu eventId không tồn tại trong eventqr-events, source trả HTTP 404.
+
+Kết quả em đã xác nhận:
+- GET /stats?eventId=eve00f46839a trả HTTP 200.
+- name=Hoi thao Cloud; capacity=100; registered=1; checkedIn=1; checkInRate=1.0; registeredCount=1; checkedInCount=1.
+- eventqr-events có registeredCount=1 và checkedInCount=1.
+- Lần gọi cũ trả 400; nguyên nhân không được ghi trong worklog. Source trả 400 khi `eventId` thiếu hoặc rỗng.
+
+Bước 2 - Đối chiếu DynamoDB (lệnh chỉ đọc)
+
+   aws dynamodb get-item --table-name eventqr-events \
+     --key '{"eventId":{"S":"eve00f46839a"}}' \
+     --projection-expression "eventId, #n, capacity, registeredCount, checkedInCount" \
+     --expression-attribute-names '{"#n":"name"}' \
+     --region us-east-1 --output json
+
+- Lệnh đọc item event và các bộ đếm; không cập nhật record.
+- Stats đếm ticket qua GSI eventId-index. Nếu count khác counter, đối chiếu ticket items/status và CloudWatch trước khi kết luận.
+
+Bước 3 - Kiểm tra CloudWatch
+1. Mở CloudWatch > Logs > Log groups.
+2. Tìm `/aws/lambda/eventqr-stats`, mở log stream gần với thời điểm request cần điều tra.
+3. Đối chiếu invocation/error và request ID nếu có. Không chụp Secret Value, Authorization header, email hoặc QR payload.
+4. Lặp lại tương tự cho `/aws/lambda/eventqr-register`, `/aws/lambda/eventqr-generate-qr`, `/aws/lambda/eventqr-checkin` nếu cần điều tra.
+
+Nếu stats vẫn trả 400:
+- Đọc response body. Nếu là `Thieu eventId`, xác nhận URL có query `?eventId=...`, không chỉ là path `/stats`.
+- Nếu URL có param nhưng Lambda vẫn báo thiếu, kiểm tra method/route, integration payload format, requestContext/queryStringParameters và request ID trong CloudWatch.
+- Nếu body khác `Thieu eventId`, không áp dụng kết luận từ nhánh lỗi này; kiểm tra log và cấu hình API/Lambda.
+- Source stats query GSI `eventId-index`; nếu lỗi query/index, lưu nguyên response và xem exception CloudWatch, không đổi tên index trong tài liệu.
+
+Ảnh minh chứng
+- Inventory hiện có evidence/week2/08-statistics/W2-15-stats.jpg.
+- Inventory hiện có các file W2-12, W2-13, W2-14, W2-15, W2-16 và W2-16b trong evidence/week2/09-monitoring/.
+- Các đường dẫn file có trong inventory: statistics và monitoring. Source không định nghĩa cấu hình CloudWatch Metrics, alarm hoặc dashboard.
+
+Lỗi thường gặp và xử lý
+- 400 `Thieu eventId`: thêm query parameter đúng tên/chính tả.
+- 404: xác minh eventId trong eventqr-events.
+- Lỗi khi query GSI: kiểm tra GSI eventId-index và log Lambda stats; không sửa AWS chỉ dựa trên suy đoán.
+- Không thấy log: kiểm tra region, đúng log group/function và thời gian invocation; không kết luận monitoring đã hoạt động chỉ từ source code.

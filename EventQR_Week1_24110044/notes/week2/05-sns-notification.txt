@@ -1,0 +1,36 @@
+EVENTQR WEEK 2 - THÔNG BÁO EMAIL QUA SNS
+
+KẾT QUẢ WEEK 2
+- Lambda generate-QR publish thông báo qua topic `eventqr-ticket-notify`; email thông báo vé đã được nhận trong luồng đăng ký Week 2.
+- Bằng chứng Week 2 được lưu tại `evidence/week2/04-sns-notification/`; test publish thủ công Week 1 được phân biệt riêng bên dưới.
+
+1. MỤC ĐÍCH
+- Gửi email thông báo ticket và link mở QR cho người tham dự sau khi tạo QR.
+
+2. DỊCH VỤ VÀ ĐIỀU KIỆN
+- Amazon SNS topic ARN được Lambda đọc từ biến môi trường TOPIC_ARN.
+- Tên topic trong ghi chép Week 1: eventqr-ticket-notify.
+- Lambda eventqr-generate-qr publish message sau khi tạo PNG và cập nhật metadata ticket.
+- Email endpoint và topic ARN là thông tin cần hạn chế; không ghi địa chỉ email thật.
+
+3. THAO TÁC ĐÃ ĐƯỢC GHI NHẬN
+- Worklog/evidence ghi nhận email thông báo Week 2 đã được nhận.
+- Minh chứng được phân loại tại evidence/week2/04-sns-notification/.
+- Không có lệnh SNS CLI publish Week 2 được lưu.
+- SNS Week 1 được test publish thủ công trên Console; Week 2 source tích hợp publish từ generate-qr. Kết quả nhận email Week 2 xác nhận riêng cho luồng mới.
+
+4. KIỂM TRA VÀ KẾT QUẢ
+- Kết quả đã được xác nhận: email SNS được nhận trong luồng đăng ký vé Week 2.
+- Source message có subject [EventQR] Ve tham du su kien và chứa ticket ID, event name và qrUrl.
+- Workspace không có bản export SNS subscription, delivery metrics hoặc topic ARN runtime.
+- Worklog không ghi lỗi SNS cụ thể.
+- Không xem response POST /register HTTP 201 riêng lẻ là bằng chứng email đã gửi; invoke QR là bất đồng bộ.
+
+5. ẢNH MINH CHỨNG
+- evidence/week2/04-sns-notification/W2-08-email-ve.jpg
+Đường dẫn ảnh được ghi theo inventory evidence.
+
+6. KẾT QUẢ
+- Email đã nhận trong luồng đăng ký vé Week 2.
+- Source publish SNS: có trong source local.
+- Workspace không có bản export cấu hình delivery hoặc metrics.

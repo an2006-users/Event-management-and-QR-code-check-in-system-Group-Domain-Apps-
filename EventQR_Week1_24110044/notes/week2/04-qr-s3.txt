@@ -1,0 +1,63 @@
+EVENTQR WEEK 2 - TẠO QR VÀ LƯU OBJECT TRÊN S3
+
+KẾT QUẢ WEEK 2
+- Đã tạo/hiển thị QR và lưu PNG trong bucket S3; key ghi nhận là `qr/eve00f46839a/tk0088151e0d3f4734.png`.
+- Luồng ký HMAC-SHA256/Secrets Manager được triển khai trong source và có ảnh kết quả QR/S3; giá trị Secret không được sao chép vào tài liệu.
+
+1. MỤC ĐÍCH
+- Tạo ảnh QR cho ticket và lưu PNG trong S3.
+- Cấp link xem QR qua API, không mở bucket công khai.
+
+2. DỊCH VỤ VÀ ĐIỀU KIỆN
+- Lambda eventqr-generate-qr được invoke bất đồng bộ từ eventqr-register.
+- AWS Secrets Manager secret ID mặc định trong source: eventqr/hmac-key; source đọc giá trị có thể override từ biến môi trường SECRET_ID.
+- Amazon S3 bucket được em cung cấp/xác nhận: eventqr-24110044-851725565467-2026.
+- Source đọc bucket từ QR_BUCKET; key object có dạng qr/{eventId}/{ticketId}.png.
+- Schema JSON mà source mong đợi có hai trường kid và key; source không đọc trường hmacKey.
+- Source đọc các version stage AWSCURRENT và AWSPREVIOUS. Trường key được xử lý qua _decode_key; kid được dùng để chọn khóa.
+- Ảnh evidence/07-testing/13-secrets-manager-retrieve-success.jpg hiển thị Secret có trường kid và key; không trích giá trị khóa. Schema trong ảnh khớp với source Week 2.
+- Notes Week 1 tại notes/secrets-manager.txt mô tả trường hmacKey, không khớp với schema kid/key trong ảnh Secret và source.
+- Ảnh evidence/07-testing/13-secrets-manager-retrieve-success.jpg hiển thị giá trị khóa HMAC; không sao chép giá trị này vào notes/chat hoặc phát hành ảnh cho người không có quyền. Ảnh evidence/07-testing/22-secrets-manager-rotation-status.jpg cho thấy automatic rotation Disabled.
+
+3. LUỒNG XỬ LÝ THEO SOURCE
+1. Register invoke Lambda generate-qr bất đồng bộ với ticketId, qrUrl và eventName.
+2. Generate-qr đọc ticket từ eventqr-tickets.
+3. Source lấy kid và key hiện hành qua current_key(), tạo payload ticketId.eventId.expiresAt.kid và chữ ký HMAC-SHA256.
+4. Tạo ảnh PNG, put object lên bucket theo prefix event/ticket.
+5. Cập nhật qrKey, kid và qrPayload trên ticket.
+6. Route GET /tickets/{id}/qr đọc qrKey, tạo presigned URL và trả redirect 302.
+7. Khi check-in, source lấy kid từ QR payload và dùng kid để chọn khóa xác minh.
+
+Lưu ý: source mô tả hành vi; chỉ ảnh/kết quả do em xác nhận mới là bằng chứng AWS đã chạy.
+
+4. THAO TÁC VÀ LỆNH
+- Worklog/evidence ghi nhận QR hiển thị và object đã được lưu S3.
+- Worklog không ghi command S3 upload. Command `aws s3 ls` trong file 01 là lệnh mẫu để đọc object listing.
+- URL request GET /tickets/{id}/qr được tạo khi đăng ký; worklog không ghi nguyên văn command mở URL.
+- Không ghi qrPayload, HMAC signature, presigned URL đầy đủ hoặc giá trị Secret vào notes.
+- Các lệnh mẫu từ file 01:
+
+   API="https://b0y8may98a.execute-api.us-east-1.amazonaws.com"
+   TICKET="TICKET_ID_DUOC_PHEP_KIEM_TRA"
+   curl -sS -o /dev/null -w 'HTTP %{http_code}\n' "$API/tickets/$TICKET/qr"
+
+   EVENT_ID="EVENT_ID_CUA_TICKET"
+   aws s3 ls "s3://eventqr-24110044-851725565467-2026/qr/$EVENT_ID/" --region us-east-1
+
+  Lệnh curl không in header Location; không ghi URL presigned ra tài liệu.
+
+5. KẾT QUẢ VÀ KIỂM TRA
+- Worklog/evidence ghi nhận QR được tạo/hiển thị và PNG đã được lưu S3.
+- S3 key ghi nhận là `qr/eve00f46839a/tk0088151e0d3f4734.png`.
+- File ảnh S3 được lưu trong evidence.
+- Lỗi generate-qr/S3 cụ thể không được ghi trong worklog.
+
+6. ẢNH MINH CHỨNG
+- evidence/week2/03-qr-generation/W2-06-anh-qr.jpg
+- evidence/week2/03-qr-generation/W2-07-s3-qr.jpg
+Đường dẫn và tên file được ghi theo inventory evidence.
+
+7. KẾT QUẢ
+- QR và S3 object: theo Worklog/evidence.
+- Schema `kid`/`key` khớp giữa source Week 2 và ảnh Secret; ghi chú Week 1 cũ dùng `hmacKey`. Ảnh Secret chứa giá trị khóa HMAC hiển thị, vì vậy cần giới hạn quyền truy cập evidence.
+- Presigned URL endpoint: source trả 302 khi ticket có QR key.

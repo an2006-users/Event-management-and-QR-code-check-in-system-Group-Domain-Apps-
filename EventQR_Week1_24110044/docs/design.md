@@ -1,5 +1,11 @@
 # Thiết kế kỹ thuật EventQR
 
+> **Phạm vi tài liệu:** Các phần Week 1 bên dưới là ảnh chụp lịch sử của giai đoạn chuẩn bị nền tảng. Week 2 đã hoàn thành luồng nghiệp vụ cốt lõi; kiến trúc triển khai, source và kết quả được trình bày tại [thiết kế Week 2](week2/design.md) và [báo cáo tổng kết Week 2](week2/report-week2.md). Những mô tả giới hạn ở Week 1 không đại diện cho trạng thái sau Week 2.
+
+## Trạng thái hệ thống sau Week 2
+
+Đã triển khai và ghi nhận các luồng tạo sự kiện, đăng ký vé, phát hành QR ký HMAC-SHA256, lưu ảnh QR trên S3, gửi email SNS, check-in chống trùng bằng DynamoDB conditional write và thống kê theo event. Các Lambda Week 2 gồm `eventqr-register`, `eventqr-generate-qr`, `eventqr-checkin` và `eventqr-stats`, tích hợp qua API Gateway HTTP API. Kết quả kiểm thử và cấu hình chi tiết được tổng hợp trong [tài liệu thiết kế Week 2](week2/design.md).
+
 ## 1. Mục tiêu
 
 EventQR hướng tới quản lý sự kiện, phát hành vé điện tử và check-in bằng QR Code có chữ ký HMAC. Kiến trúc mục tiêu sử dụng API Gateway, Lambda, DynamoDB, S3, SNS, Secrets Manager và CloudWatch.
@@ -106,14 +112,10 @@ Không ghi giá trị Secret vào tài liệu. Có ảnh evidence truy xuất Se
 5. Backend ghi nhận check-in theo cách chống cập nhật trùng; SNS có thể gửi thông báo khi nghiệp vụ phù hợp.
 6. Lambda ghi log lên CloudWatch.
 
-Các bước trên là kiến trúc mục tiêu, chưa có bằng chứng hoạt động đầu-cuối.
+Các bước trên mô tả kiến trúc mục tiêu tại thời điểm Week 1; các luồng nghiệp vụ đầu-cuối đã được triển khai và ghi nhận riêng trong tài liệu Week 2.
 
-## 11. Giới hạn và việc cần làm
+## 11. Phạm vi lịch sử Week 1
 
-- Chưa có source code nghiệp vụ hoặc cấu hình IaC trong `infra/`.
-- Chưa xác minh trực tiếp tài nguyên AWS hiện tại; mô tả dựa trên notes/evidence.
-- VPC là Default VPC; bằng chứng IAM chưa xác minh đầy đủ quyền.
-- S3, DynamoDB và SNS Tags được ghi nhận đã bổ sung, nhưng không có ảnh hiện đại/riêng cho từng tag set.
-- Secrets Manager field trong notes và ảnh cần đối chiếu; không tiết lộ giá trị Secret.
-- Worklog chưa ghi thời lượng thực tế.
-- Công việc phát triển nghiệp vụ thuộc các tuần tiếp theo; không xem là thiếu sót đã hoàn thành trong Week 1.
+- Ở thời điểm chốt Week 1, source nghiệp vụ chưa nằm trong phạm vi tuần đó; các chức năng EventQR tích hợp được triển khai ở Week 2.
+- Các bảng DynamoDB, bucket S3, SNS, Secret, Lambda Hello và API `/hello` là nền tảng được chuẩn bị để tái sử dụng.
+- Bảng này là lịch sử tiến trình Week 1, không phải checklist đánh giá hoàn thành Week 2. Các đề xuất bảo mật/khôi phục hiện tại nằm trong [risk register Week 2](week2/risk.md).

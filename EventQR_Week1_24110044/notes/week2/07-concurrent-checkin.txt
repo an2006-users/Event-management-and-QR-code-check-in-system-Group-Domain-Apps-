@@ -1,0 +1,69 @@
+EVENTQR WEEK 2 - KIỂM THỬ CHECK-IN ĐỒNG THỜI
+
+KẾT QUẢ WEEK 2
+- Đã thực hiện hai request đồng thời cho cùng ticket: `gate-B` nhận HTTP 200, `gate-A` nhận HTTP 409 `ALREADY_CHECKED_IN`.
+- DynamoDB ghi nhận `checkedInAt` và `gateId=gate-B`; conditional write là cơ chế nguyên tử ngăn ticket được chấp nhận hai lần.
+
+1. MỤC ĐÍCH
+- Kiểm tra hai cổng gửi cùng một QR gần đồng thời và chỉ một request được chấp nhận.
+
+2. ĐIỀU KIỆN VÀ TÁC ĐỘNG
+- Script gửi request tới API và làm thay đổi ticket nếu một request thành công.
+- Ticket `tk0088151e0d3f4734` được dùng trong kết quả Week 2 và được ghi nhận đã check-in.
+- Script đọc qrPayload từ eventqr-tickets.
+
+3. FILE VÀ CÁCH SCRIPT HOẠT ĐỘNG
+- Đường dẫn script trong workspace: scripts/loadtest/double_checkin.sh.
+- Comment đầu script ghi lệnh bash loadtest/double_checkin.sh <ticketId>.
+- Worklog dùng đường dẫn CloudShell `loadtest/double_checkin.sh`; file workspace nằm tại `scripts/loadtest/double_checkin.sh`.
+- Script đọc API từ file .api_url theo thư mục làm việc hiện tại.
+- Script dùng AWS CLI get-item để lấy qrPayload từ bảng eventqr-tickets, tạo hai request với cùng QR payload nhưng gateId khác nhau: gate-A và gate-B.
+- Hai lệnh curl chạy nền đồng thời, sau đó script đợi bằng wait.
+- Response được ghi vào /tmp/r1.json và /tmp/r2.json; cuối cùng script in HTTP status và response body.
+- Script không tự động assert rằng có đúng một HTTP 200 và một HTTP 409; script in status và response body.
+
+4. LỆNH ĐÃ ĐƯỢC GHI NHẬN VÀ LỆNH MẪU
+- Worklog ghi lệnh CloudShell: `bash loadtest/double_checkin.sh <ticketId>`.
+- Đường dẫn file trong workspace: scripts/loadtest/double_checkin.sh.
+- Ticket ID dùng trong evidence: `tk0088151e0d3f4734`; kết quả ghi nhận ticket đã check-in.
+- Các lệnh dưới đây là lệnh mẫu được giữ lại từ hướng dẫn tổng hợp:
+
+   if [ ! -e .api_url ] && [ ! -L .api_url ]; then
+     printf '%s\n' 'https://b0y8may98a.execute-api.us-east-1.amazonaws.com' > .api_url
+   else
+     printf '%s\n' '.api_url đã tồn tại; không ghi đè.'
+   fi
+   TICKET="TICKET_ID_TEST_MOI"
+   bash scripts/loadtest/double_checkin.sh "$TICKET"
+
+  Đường dẫn lệnh CloudShell trong worklog khác đường dẫn file hiện có trong workspace.
+
+- Lệnh get-item dưới đây là lệnh mẫu từ file 01:
+
+   TICKET="TICKET_ID_TEST_CHUA_CHECKIN"
+   aws dynamodb get-item --table-name eventqr-tickets \
+     --key "{\"ticketId\":{\"S\":\"$TICKET\"}}" \
+     --projection-expression "ticketId, eventId, #s, checkedInAt, gateId" \
+     --expression-attribute-names '{"#s":"status"}' \
+     --region us-east-1 --output json
+
+5. KẾT QUẢ THỰC TẾ
+- Worklog/evidence ghi nhận một request trả HTTP 200; request còn lại trả HTTP 409 `ALREADY_CHECKED_IN`.
+- Output được ghi nhận: gate-B HTTP 200; gate-A HTTP 409.
+- DynamoDB ticket có checkedInAt và gateId=gate-B theo ghi nhận.
+- Cổng thắng có thể khác giữa các lần chạy; gate-B chỉ là kết quả của lần test được ghi lại.
+- Script chỉ in status và response body, không có assert tự động.
+
+6. TIÊU CHÍ ĐÁNH GIÁ
+- Tiêu chí của lần test được ghi nhận: một HTTP 200, một HTTP 409 `ALREADY_CHECKED_IN`, và ticket có một `gateId`/`checkedInAt`.
+
+7. ẢNH MINH CHỨNG
+- evidence/week2/05-checkin/W2-09-checkin-prepare.jpg
+- evidence/week2/06-concurrent-checkin/W2-10-double-checkin.jpg
+- evidence/week2/07-dynamodb/W2-11-dynamodb-ticket-after-checkin.jpg
+Các file ảnh được lưu tại những đường dẫn trên.
+
+8. LỖI VÀ HẠN CHẾ
+- Worklog không ghi lỗi chạy script cụ thể.
+- Script phụ thuộc .api_url và quyền AWS CLI đọc DynamoDB.
+- Các tiến trình curl được wait, nhưng script không parse/assert status code để tự động báo PASS/FAIL.

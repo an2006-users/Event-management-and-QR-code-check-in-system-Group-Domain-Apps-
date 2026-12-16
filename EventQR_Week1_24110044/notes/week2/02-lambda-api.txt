@@ -1,0 +1,66 @@
+EVENTQR WEEK 2 - AWS LAMBDA VÀ API GATEWAY
+
+KẾT QUẢ WEEK 2
+- Đã triển khai bốn Lambda Python 3.12 và API Gateway HTTP API `eventqr-api`; các route nghiệp vụ được ghi nhận trong ảnh deploy và Worklog.
+- Bốn handler phục vụ tạo sự kiện/đăng ký, QR/S3/SNS, check-in và thống kê. Các chi tiết source/deploy và giới hạn kỹ thuật được phân biệt bên dưới.
+
+1. MỤC ĐÍCH
+- Ghi lại các Lambda và HTTP API được sử dụng cho các luồng Week 2.
+- Phân biệt minh chứng về function/route với minh chứng route đã được gọi thành công.
+
+2. ĐIỀU KIỆN VÀ PHẠM VI
+- Region được ghi nhận: us-east-1.
+- API base URL được cung cấp: https://b0y8may98a.execute-api.us-east-1.amazonaws.com
+- API: eventqr-api, API ID b0y8may98a.
+- Các function Week 2 được ghi nhận: eventqr-register, eventqr-generate-qr, eventqr-checkin, eventqr-stats.
+- Lambda hello Week 1 là function riêng; không tự kết luận route /hello vẫn còn trong API Week 2.
+- Workspace có `infra/week2_deploy.sh` và `infra/week2_teardown.sh`; đây là các script triển khai/xóa tài nguyên AWS.
+
+3. DỊCH VỤ VÀ NƠI THAO TÁC
+- AWS Console > Lambda > Functions.
+- AWS Console > API Gateway > APIs > eventqr-api > Routes và Stages.
+- Worklog ghi nhận sử dụng AWS CloudShell; command deploy nguyên văn không có trong worklog.
+
+4. CÁC BƯỚC ĐÃ ĐƯỢC GHI NHẬN
+4.1. Lambda
+1. Mở danh sách Functions trong Lambda Console.
+2. Đối chiếu tên function và runtime theo ảnh hiện có.
+3. Source deploy khai báo runtime, handler, environment variables và execution role khi tạo function; workspace không chứa bản export đầy đủ cấu hình runtime.
+4. Source import module eventqr_common và package qrcode. Không kết luận package đã có trong deployed artifact chỉ dựa trên source local.
+
+4.2. API Gateway
+1. Mở API eventqr-api và xem danh sách Routes.
+2. Đối chiếu các method/path:
+   POST /events
+   POST /register
+   GET /tickets/{id}/qr
+   POST /checkin
+   GET /stats
+3. Kiểm tra từng route integration, stage, auto-deploy và authorization nếu cần xác nhận cấu hình live. Ảnh danh sách route không thay thế minh chứng chi tiết integration.
+
+5. TRIỂN KHAI VÀ KẾT QUẢ
+- Worklog ghi nhận thao tác Lambda/routes; file ảnh tương ứng được lưu trong evidence.
+- Comment trong `infra/week2_deploy.sh` ghi cú pháp `bash infra/week2_deploy.sh <MSSV> [ten-bucket]`; worklog không ghi nguyên văn command deploy.
+- Script tự đóng gói source vào thư mục tạm, tạo/cập nhật bốn Lambda và tạo route nếu route chưa có. Với API mới, script cấu hình stage `$default` auto-deploy và CORS `AllowOrigins=["*"]`; không cấu hình authorizer trong các lệnh tạo route.
+- Cấu hình trong source deploy: Python 3.12; `eventqr-register` 10 giây/256 MB, `eventqr-generate-qr` 30 giây/256 MB, `eventqr-checkin` 10 giây/256 MB, `eventqr-stats` 10 giây/256 MB.
+- Mapping theo source/deploy: `POST /events` và `POST /register` -> `eventqr-register`; `GET /tickets/{id}/qr` -> `eventqr-generate-qr`; `POST /checkin` -> `eventqr-checkin`; `GET /stats` -> `eventqr-stats`. Script không sửa integration của route đã tồn tại.
+- Worklog và ảnh liên quan ghi nhận API/Lambda đã triển khai. Workspace không chứa bản export stage/auth, integration từng route, environment, IAM policy hoặc artifact runtime.
+- File 01-preparation-and-deployment.txt có các lệnh AWS CLI get-routes/get-stages/get-integrations. Bảo toàn các lệnh mẫu để tham khảo:
+
+   aws apigatewayv2 get-routes --api-id b0y8may98a --region us-east-1 --query "Items[].RouteKey" --output table
+   aws apigatewayv2 get-stages --api-id b0y8may98a --region us-east-1 --output table
+   aws apigatewayv2 get-integrations --api-id b0y8may98a --region us-east-1 --output table
+
+  Đây là các lệnh chỉ đọc; worklog không ghi việc chạy các lệnh này.
+- Worklog và ảnh deploy ghi nhận các Lambda và API routes đã được triển khai. Ảnh danh sách route không phải trang cấu hình stage.
+- Script chỉ tạo route khi chưa tồn tại và không sửa mapping đã có; đây là giới hạn khi tái sử dụng API cũ, không làm thay đổi kết quả triển khai được ghi nhận.
+
+6. ẢNH MINH CHỨNG
+- evidence/week2/01-preparation/W2-01-deploy.jpg
+- evidence/week2/01-preparation/W2-02-lambda-functions.jpg
+- evidence/week2/01-preparation/W2-03-api-routes.jpg
+Các file ảnh được lưu tại những đường dẫn trên.
+
+7. TỔNG KẾT
+- Các Lambda và routes nghiệp vụ đã được triển khai; source/deploy script quy định mapping, runtime, cấu hình function và hành vi API mới.
+- Ảnh route, source deploy và Worklog được dùng làm căn cứ mô tả; policy IAM live không nằm trong bộ tài liệu workspace.

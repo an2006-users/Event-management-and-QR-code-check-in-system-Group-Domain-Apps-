@@ -1,0 +1,46 @@
+EVENTQR WEEK 2 - CHECK-IN VÉ
+
+KẾT QUẢ WEEK 2
+- Check-in hợp lệ ghi nhận HTTP 200; request trùng trong bài test đồng thời ghi nhận HTTP 409 `ALREADY_CHECKED_IN`.
+- Các nhánh QR không hợp lệ, vé hết hạn và vé bị thu hồi lần lượt ghi nhận HTTP 401, 410 và 403; dữ liệu vé thắng có `checkedInAt` và `gateId=gate-B`.
+
+1. MỤC ĐÍCH
+- Xác thực QR và ghi nhận vé đã vào cổng.
+- Từ chối QR không hợp lệ, hết hạn, bị thu hồi hoặc đã check-in.
+
+2. DỊCH VỤ VÀ ĐIỀU KIỆN
+- API Gateway HTTP API route POST /checkin.
+- Lambda eventqr-checkin.
+- DynamoDB eventqr-tickets và eventqr-blocklist; event counter ghi vào eventqr-events.
+- Secrets Manager cung cấp khóa HMAC theo kid. Không ghi qrPayload, signature hoặc Secret Value.
+
+3. LUỒNG XỬ LÝ THEO SOURCE
+1. Request JSON có qrPayload và tùy chọn gateId.
+2. Lambda kiểm tra cấu trúc QR 5 phần và HMAC.
+3. Lambda từ chối vé hết hạn hoặc ticket có trong blocklist.
+4. DynamoDB UpdateItem có điều kiện: status đang ISSUED và chưa có checkedInAt.
+5. Request thắng ghi status CHECKED_IN, checkedInAt và gateId; response 200.
+6. Condition fail cho ticket đã dùng trả 409 ALREADY_CHECKED_IN.
+7. Sau khi update ticket, Lambda tăng checkedInCount trên event. Đây là thao tác riêng, không cùng transaction với update ticket.
+
+4. THAO TÁC VÀ LỆNH ĐÃ ĐƯỢC GHI NHẬN
+- Check-in được thực hiện qua POST /checkin trong test đồng thời; không có một dòng curl check-in đơn lẻ đầy đủ được lưu.
+- Script concurrent nằm tại scripts/loadtest/double_checkin.sh; xem 07-concurrent-checkin.txt để biết lệnh và kết quả của bài test.
+- Không chạy lại trên ticket đã check-in. Mỗi request có thể thay đổi trạng thái vé trên AWS.
+
+5. KẾT QUẢ VÀ KIỂM TRA
+- Kết quả check-in thành công được ghi nhận trong test đồng thời: một request HTTP 200.
+- Ticket sau đó được ghi nhận có checkedInAt và gateId=gate-B; xem 08-dynamodb.txt.
+- Kết quả check-in đơn lẻ riêng không được ghi trong worklog.
+- Kết quả ghi nhận: QR bị chỉnh sửa trả HTTP 401, vé hết hạn trả HTTP 410 và vé bị thu hồi trả HTTP 403.
+- Source có các nhánh xử lý 401/403/409/410; không dùng source thay cho bằng chứng của ba kết quả kiểm thử em đã báo cáo.
+
+6. ẢNH MINH CHỨNG
+- evidence/week2/05-checkin/W2-09-checkin-prepare.jpg
+- evidence/week2/06-concurrent-checkin/W2-10-double-checkin.jpg
+Ảnh chuẩn bị và ảnh concurrency được lưu tại các đường dẫn trên.
+
+7. KẾT QUẢ
+- Có kết quả HTTP 200 trong bài test đồng thời.
+- Conditional write có trong source; kết quả 409 từ concurrent test được ghi nhận riêng.
+- Source cập nhật counter sau khi ghi ticket; hai thao tác DynamoDB không nằm trong cùng transaction.

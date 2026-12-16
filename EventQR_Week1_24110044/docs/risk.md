@@ -1,5 +1,7 @@
 # Sổ đăng ký rủi ro EventQR
 
+> **Phạm vi:** Đây là hồ sơ rủi ro nền tảng ở Week 1. Các yêu cầu nghiệp vụ Week 2 đã được thực hiện; rủi ro hiện tại và hướng cải thiện kỹ thuật được cập nhật riêng trong [risk register Week 2](week2/risk.md). Các mô tả lịch sử dưới đây không phải điều kiện còn thiếu để hoàn thành Week 2.
+
 ## Mục đích và phạm vi
 
 Tài liệu ghi nhận rủi ro dựa trên notes/evidence hiện có và các rủi ro thiết kế khi phát triển EventQR. Đây là đánh giá định tính, không phải kết quả kiểm thử bảo mật hay xác minh trực tiếp AWS. Mức độ ảnh hưởng và khả năng xảy ra là đánh giá tương đối.

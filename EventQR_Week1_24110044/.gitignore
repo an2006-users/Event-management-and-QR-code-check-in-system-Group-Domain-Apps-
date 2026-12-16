@@ -1,0 +1,23 @@
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+credentials
+credentials.*
+**/credentials
+**/credentials.*
+
+# Private keys and secret files
+*.pem
+*.key
+*.secret
+*.secrets
+secrets.*
+
+# AWS local configuration
+.aws/
+
+# Dependencies and Python cache
+node_modules/
+**pycache**/
+**/__pycache__/

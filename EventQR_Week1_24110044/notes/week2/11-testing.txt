@@ -1,0 +1,81 @@
+EVENTQR WEEK 2 - TỔNG HỢP KẾT QUẢ KIỂM THỬ
+
+KẾT QUẢ WEEK 2
+- Các kịch bản nghiệp vụ đã được thực hiện và kết quả thực tế được ghi lại trong Worklog/evidence: event/register, QR/S3, SNS, check-in/concurrency, DynamoDB, stats và CloudWatch.
+- Những đề xuất tự động hóa ở cuối ghi chú là hướng nâng cao; không thay đổi trạng thái hoàn thành các kịch bản Week 2 đã ghi nhận.
+
+1. PHẠM VI
+Tổng hợp các kết quả Week 2 đã có trong report, worklog, source và các xác nhận đã cung cấp.
+
+2. TIÊU CHÍ GHI NHẬN
+- Source code mô tả hành vi được lập trình; kết quả thực tế được đối chiếu với Worklog và evidence.
+- Các đường dẫn ảnh được trích từ inventory evidence.
+
+3. BẢNG KIỂM THỬ
+
+Kiểm thử 1 - Tạo event
+- Mục đích: tạo event và khởi tạo capacity/counters.
+- Thao tác đã ghi nhận: CloudShell gửi POST /events với name, venue, startAt, capacity.
+- Thực tế: HTTP 201; event eve00f46839a; Hoi thao Cloud; capacity 100; venue Hoi truong A; startAt 2026-12-20T08:00:00+07:00.
+- Worklog/evidence ghi nhận HTTP 201 và eventId.
+- Ảnh: evidence/week2/02-registration/W2-04-post-events.jpg.
+
+Kiểm thử 2 - Đăng ký vé
+- Mục đích: phát hành ticket và trả qrUrl.
+- Thao tác đã ghi nhận: CloudShell gửi POST /register với eventId, fullName, email.
+- Thực tế: HTTP 201; ticket tk0088151e0d3f4734; response có qrUrl.
+- Worklog/evidence ghi nhận HTTP 201, ticketId và qrUrl.
+- Ảnh: evidence/week2/02-registration/W2-05-post-register.jpg.
+
+Kiểm thử 3 - Tạo/hiển thị QR và lưu S3
+- Mục đích: sinh QR, lưu PNG trong S3 và truy cập QR qua URL.
+- Thực tế: QR được xác nhận là đã tạo/hiển thị và lưu S3; key `qr/eve00f46839a/tk0088151e0d3f4734.png`.
+- Ảnh có tên: evidence/week2/03-qr-generation/W2-06-anh-qr.jpg và W2-07-s3-qr.jpg.
+- Worklog/evidence ghi nhận QR được tạo/hiển thị và lưu S3.
+
+Kiểm thử 4 - Email SNS
+- Mục đích: xác nhận email thông báo ticket đã được nhận.
+- Thực tế: đã có xác nhận nhận email qua SNS.
+- Ảnh có tên: evidence/week2/04-sns-notification/W2-08-email-ve.jpg.
+- Worklog/evidence ghi nhận email đã được nhận.
+
+Kiểm thử 5 - Check-in đồng thời
+- Mục đích: hai cổng gửi cùng ticket; một request được chấp nhận, request còn lại bị từ chối.
+- Script: scripts/loadtest/double_checkin.sh. Worklog ghi command trên CloudShell là bash loadtest/double_checkin.sh <ticketId>; local repo path là scripts/loadtest/double_checkin.sh.
+- Thực tế: gate-B HTTP 200; gate-A HTTP 409 ALREADY_CHECKED_IN.
+- Worklog/evidence ghi nhận một HTTP 200 và một HTTP 409. Script không tự assert kết quả; ảnh được lưu tại đường dẫn bên dưới.
+- Ảnh: evidence/week2/06-concurrent-checkin/W2-10-double-checkin.jpg.
+
+Kiểm thử 6 - DynamoDB ticket sau check-in
+- Mục đích: đối chiếu checkedInAt và gateId của ticket thắng.
+- Thực tế: ticket có checkedInAt và gateId=gate-B theo worklog/xác nhận.
+- Ảnh: evidence/week2/07-dynamodb/W2-11-dynamodb-ticket-after-checkin.jpg.
+- Ticket data theo worklog và thông tin em cung cấp.
+
+Kiểm thử 7 - API stats
+- Mục đích: đọc số đăng ký/check-in và counters theo event.
+- Request được xác nhận: GET /stats?eventId=eve00f46839a.
+- Thực tế: HTTP 200; name Hoi thao Cloud; capacity 100; registered 1; checkedIn 1; checkInRate 1.0; registeredCount 1; checkedInCount 1.
+- Trước đó từng có HTTP 400; nguyên nhân không được ghi trong worklog. Source trả 400 nếu query `eventId` thiếu/rỗng.
+- Ảnh có tên: evidence/week2/08-statistics/W2-15-stats.jpg.
+- Worklog/evidence ghi nhận HTTP 200 và counters.
+
+Kiểm thử 8 - CloudWatch
+- Mục đích: ghi nhận logs/monitoring của các Lambda.
+- Thư mục minh chứng có các tên W2-12, W2-13, W2-14, W2-15, W2-16 và W2-16b trong evidence/week2/09-monitoring/.
+- Worklog/evidence ghi nhận `eventqr-checkin` có hai log streams; ảnh REPORT hiển thị Duration 315.12 ms, Max Memory Used 91 MB và Memory Size 256 MB. Worklog còn ghi Duration 334.93 ms.
+- Workspace không có cấu hình Metrics, alarms hoặc dashboard.
+
+Kiểm thử 9 - QR bị chỉnh sửa
+- Kết quả được ghi nhận: QR bị chỉnh sửa trả HTTP 401. Source có nhánh xác minh HMAC.
+
+Kiểm thử 10 - Vé hết hạn và vé bị thu hồi
+- Kết quả được ghi nhận: vé hết hạn trả HTTP 410 và vé bị thu hồi trả HTTP 403. Source có nhánh xử lý các trạng thái này.
+
+Kiểm thử 11 - Giới hạn capacity
+- Kết quả được ghi nhận: event có capacity=1 và lượt đăng ký tiếp theo bị từ chối HTTP 409. Source dùng conditional update để giới hạn capacity.
+
+4. TỔNG KẾT KẾT QUẢ ĐÃ GHI NHẬN
+- Worklog/evidence ghi nhận tạo event, đăng ký, QR/S3, email SNS, concurrent check-in, ticket DynamoDB, stats HTTP 200 và CloudWatch REPORT.
+- Kết quả QR bị chỉnh sửa HTTP 401, vé hết hạn HTTP 410, vé bị thu hồi HTTP 403 và capacity=1 HTTP 409 cũng được ghi nhận.
+- Nguyên nhân lần stats HTTP 400 không được ghi trong worklog. Workspace không có cấu hình CloudWatch Metrics, alarms, dashboard, kiểm thử tải lớn hoặc kiểm thử phục hồi.

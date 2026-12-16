@@ -1,0 +1,54 @@
+EVENTQR WEEK 2 - ĐỐI CHIẾU DYNAMODB
+
+KẾT QUẢ WEEK 2
+- Event và ticket được lưu trong các bảng DynamoDB đã cấu hình; item `tk0088151e0d3f4734` sau check-in có `checkedInAt` và `gateId=gate-B`.
+- Event counters và kết quả stats được ghi nhận bằng 1 cho đăng ký và check-in trong lần kiểm thử.
+
+1. MỤC ĐÍCH
+- Ghi nhận dữ liệu event/ticket dùng trong các luồng Week 2 và đối chiếu trạng thái sau đăng ký/check-in.
+
+2. BẢNG VÀ KHÓA THEO HỒ SƠ/SOURCE
+- eventqr-events: partition key eventId; source dùng name, venue, startAt, capacity, registeredCount, checkedInCount.
+- eventqr-tickets: partition key ticketId; source ghi eventId, fullName, email, status, issuedAt, expiresAt và các metadata QR/check-in.
+- eventqr-blocklist: partition key ticketId; check-in source đọc bảng này để từ chối vé bị thu hồi.
+- GSI eventId-index trên eventqr-tickets, partition key eventId; stats source query index này.
+- Notes Week 1 ghi On-demand, PITR 35 ngày cho tickets, TTL expiresAt cho blocklist. Đây là thông tin hồ sơ Week 1, không phải xác nhận live schema/policy Week 2.
+- Source và setup script khai báo partition key; không mô tả sort key được sử dụng.
+
+3. THAO TÁC ĐÃ ĐƯỢC GHI NHẬN
+- CloudShell/AWS CLI được dùng để đọc ticket sau check-in; worklog ghi lệnh AWS CLI get-item trên eventqr-tickets.
+- Worklog không ghi nguyên văn command line và projection đầy đủ.
+- Trong script concurrent, AWS CLI get-item đọc qrPayload để tạo request; đây là truy cập dữ liệu nhạy cảm, không sao chép output.
+- AWS Console được dùng để quan sát DynamoDB ticket sau check-in theo minh chứng/worklog.
+
+4. KẾT QUẢ THỰC TẾ ĐÃ ĐƯỢC XÁC NHẬN
+- Ticket ID tk0088151e0d3f4734 có checkedInAt và gateId=gate-B.
+- Em xác nhận event stats có registeredCount=1, checkedInCount=1.
+- Số lượng theo GSI và counter bằng nhau trong kết quả em cung cấp.
+- Worklog không ghi lỗi DynamoDB cụ thể.
+
+5. HƯỚNG DẪN ĐỐI CHIẾU KHÔNG THAY ĐỔI DỮ LIỆU
+AWS Console:
+1. Mở DynamoDB > Tables > eventqr-tickets.
+2. Tìm ticket theo partition key nếu được phép truy cập.
+3. Đối chiếu status, checkedInAt và gateId; không chụp email hoặc QR payload nếu không cần.
+4. Mở eventqr-events và đối chiếu registeredCount/checkedInCount nếu cần.
+
+CloudShell:
+- File 01 có một câu lệnh get-item mẫu; đây là lệnh đọc dữ liệu.
+- Không dùng put-item/update-item để reset test; đó là thay đổi dữ liệu AWS.
+- Command get-item mẫu trong file 01 để đọc event counters:
+
+   aws dynamodb get-item --table-name eventqr-events \
+     --key '{"eventId":{"S":"eve00f46839a"}}' \
+     --projection-expression "eventId, #n, capacity, registeredCount, checkedInCount" \
+     --expression-attribute-names '{"#n":"name"}' \
+     --region us-east-1 --output json
+
+6. ẢNH MINH CHỨNG
+- evidence/week2/07-dynamodb/W2-11-dynamodb-ticket-after-checkin.jpg
+Ảnh được lưu tại đường dẫn trên; mô tả về checkedInAt/gateId dựa trên worklog và thông tin em cung cấp.
+
+7. KẾT QUẢ
+- Ticket sau check-in và counter event: theo Worklog/evidence.
+- Notes Week 1 ghi PITR 35 ngày cho tickets và TTL `expiresAt` cho blocklist; setup script Week 1 mô tả các cấu hình này.

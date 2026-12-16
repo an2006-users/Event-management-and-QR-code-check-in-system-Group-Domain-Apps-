@@ -1,0 +1,72 @@
+EVENTQR WEEK 2 - TẠO SỰ KIỆN VÀ ĐĂNG KÝ NGƯỜI THAM DỰ
+
+KẾT QUẢ WEEK 2
+- Đã thực hiện tạo event và đăng ký vé qua API; kết quả ghi nhận lần lượt HTTP 201, với Event ID `eve00f46839a` và Ticket ID `tk0088151e0d3f4734`.
+- Capacity được kiểm tra; kịch bản capacity bằng 1 ghi nhận HTTP 409 cho lượt đăng ký tiếp theo.
+
+1. MỤC ĐÍCH
+- Tạo event có capacity, thời gian và địa điểm.
+- Đăng ký người tham dự, phát hành ticket và trả về URL xem QR.
+
+2. DỊCH VỤ VÀ ĐIỀU KIỆN
+- API Gateway HTTP API eventqr-api tại us-east-1.
+- Routes: POST /events và POST /register.
+- Lambda eventqr-register.
+- DynamoDB eventqr-events và eventqr-tickets.
+- Lambda generate-qr được gọi bất đồng bộ sau khi tạo ticket.
+- Các request POST tạo/cập nhật dữ liệu AWS. Ticket và event đã được tạo trong lần kiểm thử.
+
+3. THAO TÁC ĐÃ ĐƯỢC GHI NHẬN
+3.1. Tạo event
+- CloudShell gửi POST tới $API/events.
+- Các trường JSON nhìn thấy trong minh chứng/ghi chép: name, venue, startAt, capacity.
+- Thông tin thao tác được ghi nhận gồm endpoint và các trường JSON; command line đầy đủ và request body nguyên gốc không có trong notes.
+
+3.2. Đăng ký
+- CloudShell gửi POST tới $API/register.
+- Các trường request được ghi nhận: eventId, fullName, email.
+- Email người tham dự không được ghi trong notes.
+- Source reserve capacity bằng conditional update registeredCount < capacity, tạo ticket status ISSUED, sau đó invoke generate-qr bất đồng bộ.
+
+4. LỆNH VÀ GIẢI THÍCH
+- Hình thức lệnh đã được ghi nhận: curl POST $API/events và curl POST $API/register.
+- Lệnh mẫu được giữ từ hướng dẫn trước; đây là ví dụ, không phải lịch sử command đã chạy:
+
+   API="https://b0y8may98a.execute-api.us-east-1.amazonaws.com"
+   curl -sS -X POST "$API/events" \
+     -H 'content-type: application/json' \
+     --data '{"name":"EventQR test","venue":"Hoi truong A","startAt":"2026-12-20T08:00:00+07:00","capacity":100}'
+
+   EVENT_ID="EVENT_ID_CAN_DANG_KY"
+   TEST_EMAIL="DIA_CHI_EMAIL_TEST"
+   curl -sS -X POST "$API/register" \
+     -H 'content-type: application/json' \
+     --data "{\"eventId\":\"$EVENT_ID\",\"fullName\":\"EventQR Test\",\"email\":\"$TEST_EMAIL\"}"
+
+- HTTP 201 cho biết handler trả response tạo event/đăng ký; POST đăng ký trả ticketId và qrUrl theo kết quả được ghi nhận.
+
+5. KẾT QUẢ THỰC TẾ ĐÃ ĐƯỢC XÁC NHẬN
+- Event ID: eve00f46839a.
+- Event name: Hoi thao Cloud.
+- startAt: 2026-12-20T08:00:00+07:00.
+- Venue: Hoi truong A.
+- Capacity: 100.
+- POST /events trả HTTP 201.
+- POST /register trả HTTP 201, có Ticket ID tk0088151e0d3f4734 và qrUrl.
+- Em kiểm tra capacity=1; lượt đăng ký tiếp theo bị từ chối với HTTP 409.
+- QR/SNS chạy bất đồng bộ; HTTP 201 không khẳng định QR và email đã sẵn sàng tại cùng thời điểm response.
+
+6. HÀNH VI LỖI THEO SOURCE
+- HTTP 400 khi thiếu hoặc không hợp lệ dữ liệu đầu vào.
+- HTTP 404 khi event không tồn tại.
+- HTTP 409 khi capacity đã đạt giới hạn.
+
+7. ẢNH MINH CHỨNG
+- evidence/week2/02-registration/W2-04-post-events.jpg
+- evidence/week2/02-registration/W2-05-post-register.jpg
+Các file ảnh được lưu tại những đường dẫn trên.
+
+8. TÓM TẮT KẾT QUẢ
+- Tạo event: HTTP 201, Event ID `eve00f46839a`.
+- Đăng ký vé: HTTP 201, Ticket ID `tk0088151e0d3f4734`, response có `qrUrl`.
+- Kiểm tra giới hạn capacity=1: lượt đăng ký tiếp theo trả HTTP 409.
