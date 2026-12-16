@@ -56,11 +56,11 @@ def register(body, event):
 
     # Giu cho: chi tang bo dem khi con cho (kiem tra ngay trong DynamoDB)
     try:
-        events_table.update_item(
+       events_table.update_item(
             Key={"eventId": ev["eventId"]},
             UpdateExpression="ADD registeredCount :one",
-            # Giữ chỗ an toàn. Nhiều người đăng ký cùng lúc cũng không vượt sức chứa, vì DynamoDB kiểm tra điều kiện ngay lúc ghi
-            ConditionExpression="registeredCount < capacity",
+            ConditionExpression="registeredCount < #cap",
+            ExpressionAttributeNames={"#cap": "capacity"},  # capacity la tu khoa danh rieng cua DynamoDB
             ExpressionAttributeValues={":one": 1},
         )
     except ClientError as e:
