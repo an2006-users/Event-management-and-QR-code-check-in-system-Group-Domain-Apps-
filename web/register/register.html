@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EventQR – Đăng ký sự kiện</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#1f2937}
+  h1{font-size:22px} h2{font-size:17px;margin-top:28px}
+  label{display:block;margin:10px 0 4px;font-size:14px}
+  input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;font-size:15px}
+  button{margin-top:14px;padding:10px 16px;border:0;border-radius:6px;background:#2563eb;color:#fff;font-size:15px;cursor:pointer}
+  .box{border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-top:12px}
+  pre{background:#f8fafc;padding:10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;font-size:13px}
+  img{margin-top:10px;max-width:260px;border:1px solid #e5e7eb}
+</style>
+</head>
+<body>
+<h1>EventQR – Đăng ký sự kiện</h1>
+
+<label for="api">Địa chỉ API (nội dung file .api_url)</label>
+<input id="api" placeholder="https://xxxx.execute-api.us-east-1.amazonaws.com">
+
+<h2>1. Tạo sự kiện (ban tổ chức)</h2>
+<div class="box">
+  <label for="evName">Tên sự kiện</label><input id="evName" value="Hội thảo Cloud Computing">
+  <label for="evVenue">Địa điểm</label><input id="evVenue" value="Hội trường A, HCMUTE">
+  <label for="evStart">Thời gian bắt đầu</label><input id="evStart" type="datetime-local">
+  <label for="evCap">Sức chứa</label><input id="evCap" type="number" value="100" min="1">
+  <button id="btnEvent">Tạo sự kiện</button>
+  <pre id="outEvent"></pre>
+</div>
+
+<h2>2. Đăng ký tham dự</h2>
+<div class="box">
+  <label for="rgEvent">Mã sự kiện (eventId)</label><input id="rgEvent">
+  <label for="rgName">Họ và tên</label><input id="rgName">
+  <label for="rgEmail">Email</label><input id="rgEmail" type="email">
+  <button id="btnRegister">Đăng ký</button>
+  <pre id="outRegister"></pre>
+  <div id="qrBox"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function store(k, v){ try{ v===undefined ? v = localStorage.getItem(k) : localStorage.setItem(k, v); }catch(e){} return v; }
+$('api').value = store('eventqr_api') || '';
+$('api').addEventListener('change', () => store('eventqr_api', $('api').value.trim()));
+const now = new Date(Date.now() + 86400000); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+$('evStart').value = now.toISOString().slice(0,16);
+
+async function call(path, body){
+  const base = $('api').value.trim().replace(/\/$/, '');
+  if(!base) throw new Error('Chưa nhập địa chỉ API');
+  const r = await fetch(base + path, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+  return {status: r.status, data: await r.json()};
+}
+function tzOffset(){ const m = -new Date().getTimezoneOffset(), s = m >= 0 ? '+' : '-', a = Math.abs(m);
+  return s + String(Math.floor(a/60)).padStart(2,'0') + ':' + String(a%60).padStart(2,'0'); }
+
+$('btnEvent').onclick = async () => {
+  try{
+    const r = await call('/events', {name:$('evName').value, venue:$('evVenue').value,
+      startAt:$('evStart').value + ':00' + tzOffset(), capacity:Number($('evCap').value)});
+    $('outEvent').textContent = 'HTTP ' + r.status + '\n' + JSON.stringify(r.data, null, 2);
+    if(r.data.eventId) $('rgEvent').value = r.data.eventId;
+  }catch(e){ $('outEvent').textContent = e.message; }
+};
+
+$('btnRegister').onclick = async () => {
+  $('qrBox').innerHTML = '';
+  try{
+    const r = await call('/register', {eventId:$('rgEvent').value.trim(), fullName:$('rgName').value, email:$('rgEmail').value});
+    $('outRegister').textContent = 'HTTP ' + r.status + '\n' + JSON.stringify(r.data, null, 2);
+    if(r.data.qrUrl){
+      $('qrBox').innerHTML = '<p>Vé của bạn (ảnh QR được tạo sau vài giây):</p><a target="_blank" href="'+r.data.qrUrl+'">'+r.data.qrUrl+'</a>';
+      const img = new Image(); let tries = 0;
+      img.onerror = () => { if(++tries < 6) setTimeout(() => img.src = r.data.qrUrl + '?t=' + Date.now(), 2000); };
+      setTimeout(() => img.src = r.data.qrUrl, 2000);
+      $('qrBox').appendChild(img);
+    }
+  }catch(e){ $('outRegister').textContent = e.message; }
+};
+</script>
+</body>
+</html>
