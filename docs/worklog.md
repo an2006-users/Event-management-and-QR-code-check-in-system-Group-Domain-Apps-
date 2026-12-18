@@ -44,3 +44,33 @@
 | Vạn Thành Phát | 6.0 | 9 | 15 |
 
 Mỗi sinh viên tối thiểu 8 giờ/tuần.
+
+## Tuần 2 (14/12 – 18/12/2026)
+
+### Thời gian làm chung
+
+| Ngày | Hình thức | Nội dung | Kết quả | Số giờ |
+|---|---|---|---|---|
+| 15/12 | Làm chung (cả nhóm) | Cùng tìm hiểu cách hoạt động của luồng đăng ký và check-in: gọi Lambda bất đồng bộ, ký HMAC cho QR, ghi có điều kiện trên DynamoDB, presigned URL; thống nhất chức năng, API route và phân chia việc tuần 2 | Danh sách task tuần 2 | 2 |
+| 18/12 | Làm chung (cả nhóm) | Kiểm tra lại repo, worklog, báo cáo; nộp báo cáo tuần 2 | Nộp tuần 2 | 0.5 |
+
+### Sinh viên: Trương Hưởng Ân – MSSV: 24110005
+
+| Date | Task performed | Hours | AWS services / resources | Evidence | Problems & how solved |
+|---|---|---|---|---|---|
+| 16/12 | Viết 4 hàm Lambda (register, generate-qr, checkin, stats) và đưa lên GitHub | 2.0 | Lambda, DynamoDB, S3, SNS, Secrets Manager | `22729c7`, `e90d5b2`, `fb191d6`, `d75a82e`, `a64c89a` | – |
+| 16/12 | Viết script deploy/teardown, trang đăng ký, trang check-in, script test đồng thời, đưa lên GitHub | 1.0 | Lambda, API Gateway | `1ac4dc6`, `b601ac9`, `310dd75`, `689646e`, `e075189` | – |
+| 16/12 | Deploy 4 Lambda và HTTP API eventqr-api (5 route) | 0.5 | Lambda, API Gateway, CloudShell | [W2-01](../evidence/week2/W2-01-deploy.png) – [W2-03](../evidence/week2/W2-03-api-routes.png) | Script báo `invalid option name: pipefail` do xuống dòng CRLF → `sed -i 's/\r$//'` |
+| 16/12 | Test tạo sự kiện, đăng ký, ảnh QR trong S3, email SNS | 1.0 | API Gateway, Lambda, DynamoDB, S3, SNS | [W2-04](../evidence/week2/W2-04-post-events.png) – [W2-08](../evidence/week2/W2-08-email-ve.png) | `POST /register` trả 500, log báo `reserved keyword: capacity` -> dùng `ExpressionAttributeNames` (#cap), deploy lại (`40c2552`) |
+| 16/12 | Test check-in 200/409, 401, 410, 403, sự kiện hết chỗ 409 | 1.0 | Lambda, DynamoDB | [W2-09](../evidence/week2/W2-09-checkin-200-409.png) – [W2-13](../evidence/week2/W2-13-register-het-cho.png) | Tab CloudShell mới mất biến `API` -> mỗi khối lệnh tự đọc lại `.api_url` |
+| 16/12 | Test 2 cổng quét cùng lúc, thống kê, log CloudWatch | 0.5 | Lambda, DynamoDB, CloudWatch | [W2-14](../evidence/week2/W2-14-checkin-dong-thoi.png) – [W2-16b](../evidence/week2/W2-16b-cloudwatch-report.png) | 2 log stream cùng lúc (Lambda chạy song song), chỉ 1 request check-in thành công |
+| 16/12 | Sửa lỗi hàm register khi đăng ký vé trả 500, deploy lại | 0.5 | Lambda, DynamoDB, CloudWatch | `40c2552` | Log CloudWatch báo `ValidationException: reserved keyword: capacity` -> dùng `ExpressionAttributeNames` (`#cap`) thay cho tên thuộc tính trong `ConditionExpression`, chạy lại script deploy |
+| 16/12 | Upload ảnh bằng chứng tuần 2 lên GitHub | 0.5 | – | `3a9c0de`, `c4b7c98`, `eda2dc2`, `dff366d`, `76eb856` | – |
+| 17/12 | Đối chiếu lại phần của thành viên nhóm| 0.5 | Secrets Manager | – | –  |
+| 17/12 | Viết worklog, chuẩn bị báo cáo tuần 2 | 1.0 | – | docs/worklog.md | – |
+| | **Tổng** | 8.5 | | | |
+
+### Tổng hợp
+| Thành viên | Làm chung | Làm riêng | Tổng |
+|---|---|---|---|
+| Trương Hưởng Ân | 2.5 | 8.5 | 11 |
