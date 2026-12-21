@@ -1,0 +1,27 @@
+EVENTQR WEEK 3 - LOG RETENTION
+
+Trạng thái ngày 21/12/2026
+- Chưa có kết quả xác nhận retention 14 ngày cho bốn log group trong phạm vi công việc được ghi nhận.
+- Bảng bên dưới vẫn để trống cho đến khi có kết quả kiểm tra thực tế.
+
+Mục tiêu
+- Cấu hình retention 14 ngày cho bốn log group Lambda.
+
+Phạm vi/người thực hiện
+- Phần việc cá nhân dự kiến: Phát.
+
+Log groups và kết quả thực tế
+| Log group | Retention trước | Retention sau | Kết quả |
+|---|---|---|---|
+| /aws/lambda/eventqr-register | | | |
+| /aws/lambda/eventqr-generate-qr | | | |
+| /aws/lambda/eventqr-checkin | | | |
+| /aws/lambda/eventqr-stats | | | |
+
+Các bước/lệnh đã thực hiện
+
+
+Evidence
+- Đường dẫn:
+
+Ghi chú

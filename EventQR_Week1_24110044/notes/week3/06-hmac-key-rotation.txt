@@ -1,0 +1,29 @@
+EVENTQR WEEK 3 - HMAC KEY ROTATION
+
+Trạng thái rà soát ngày 21/12/2026
+- Source hỗ trợ đọc AWSCURRENT/AWSPREVIOUS và cache khóa 300 giây; version listing được cung cấp chỉ có AWSCURRENT.
+- Không thực hiện rotation và không kiểm thử check-in của vé cũ sau rotation. Không ghi key material vào tài liệu.
+
+Mục tiêu
+- Phối hợp kiểm tra rotate-key và khả năng check-in của vé cũ sau khi xoay khóa.
+
+Phân công
+- Phát: phối hợp kiểm tra và ghi kết quả thực tế.
+- Ân: ghi riêng phần triển khai hoặc đóng góp thực tế; không quy thành công việc cá nhân của Phát.
+
+Thông tin phiên bản khóa (không ghi key material)
+- Trước rotation: kid/version
+- Sau rotation: kid/version
+- Thời điểm:
+
+Kịch bản và kết quả
+- QR/ticket mới:
+- Vé cũ:
+- Check-in trước/sau rotation:
+- HTTP status/response:
+
+Evidence
+- Đường dẫn:
+
+An toàn
+- Tuyệt đối không ghi Secret Value, HMAC key hoặc QR payload vào notes/evidence.

@@ -1,0 +1,32 @@
+EVENTQR WEEK 3 - CLOUDWATCH DASHBOARD
+
+Trạng thái ngày 21/12/2026
+- Chưa có kết quả tạo hoặc kiểm thử dashboard EventQR trong phạm vi công việc được ghi nhận.
+- Các trường bên dưới vẫn là khung kế hoạch; chỉ điền sau khi dashboard thực sự được cấu hình và kiểm tra.
+
+Mục tiêu
+- Tạo dashboard EventQR theo dõi Lambda invocations, errors, duration và API Gateway requests.
+
+Phạm vi/người thực hiện
+- Phần việc cá nhân dự kiến: Phát.
+
+Thông tin dashboard
+- Tên:
+- Region:
+- ARN:
+- Khoảng thời gian:
+
+Widgets/metrics đã cấu hình
+- Lambda invocations:
+- Lambda errors:
+- Lambda duration:
+- API Gateway requests:
+- Dimension/statistic/period:
+
+Kiểm tra hiển thị và kết quả
+
+
+Evidence
+- Đường dẫn:
+
+Ghi chú

@@ -1,0 +1,33 @@
+EVENTQR WEEK 3 - GITHUB PAGES VÀ MOBILE CHECK-IN
+
+Trạng thái ngày 21/12/2026
+- Không có kết quả kiểm tra GitHub Pages hoặc giao diện check-in trên điện thoại trong phạm vi công việc được ghi nhận.
+- Các trường môi trường và kết quả bên dưới vẫn là khung kế hoạch.
+
+Mục tiêu
+- Phối hợp kiểm tra GitHub Pages và giao diện check-in trên điện thoại.
+
+Phân công
+- Phát: phối hợp kiểm thử, ghi môi trường và kết quả trực tiếp quan sát.
+- Ân: ghi riêng phần triển khai/giao diện thực tế; không quy thành công việc cá nhân của Phát.
+
+Môi trường kiểm tra
+- GitHub Pages URL:
+- Thiết bị:
+- OS/browser:
+- Ngày/giờ:
+
+Luồng đã thực hiện
+
+
+Kết quả
+- Giao diện:
+- Kết nối API:
+- Check-in:
+- HTTP status/lỗi:
+
+Evidence
+- Đường dẫn:
+
+An toàn
+- Không lưu ảnh QR, token hoặc URL ký có thể sử dụng được nếu không cần thiết.

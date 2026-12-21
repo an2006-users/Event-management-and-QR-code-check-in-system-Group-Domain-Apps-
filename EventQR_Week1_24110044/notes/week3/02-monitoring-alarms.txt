@@ -1,0 +1,32 @@
+EVENTQR WEEK 3 - CLOUDWATCH ALARMS
+
+Trạng thái ngày 21/12/2026
+- Chưa tạo hoặc kiểm thử CloudWatch Alarms trong kết quả công việc được ghi nhận.
+- Đây vẫn là khung ghi chú kế hoạch; không điền tên alarm, threshold hoặc trạng thái thành công nếu chưa có kết quả thực tế.
+
+Mục tiêu
+- Theo dõi metric Errors và Throttles của bốn Lambda.
+- Gửi notification qua SNS eventqr-ticket-notify theo cấu hình đã thống nhất.
+
+Phạm vi/người thực hiện
+- Phần việc cá nhân dự kiến: Phát.
+
+Cấu hình thực tế
+- Region:
+- Alarm names:
+- Lambda/function:
+- Metric namespace/name/dimension:
+- Threshold/evaluation periods:
+- SNS action/subscription:
+
+Các bước và lệnh đã thực hiện
+
+
+Kiểm thử alarm/notification và kết quả
+
+
+Evidence
+- Đường dẫn:
+
+Ghi chú
+- Chỉ ghi nhận alarm và notification sau khi cấu hình/kiểm thử thực tế.

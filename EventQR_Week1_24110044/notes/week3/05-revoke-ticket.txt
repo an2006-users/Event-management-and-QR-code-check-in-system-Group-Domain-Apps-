@@ -1,0 +1,28 @@
+EVENTQR WEEK 3 - TÍCH HỢP THU HỒI VÉ
+
+Trạng thái ngày 21/12/2026
+- Không có kết quả tích hợp hoặc kiểm thử revoke trong phạm vi công việc được ghi nhận.
+- Deploy script đã rà soát không liệt kê route POST /tickets/{id}/revoke; các trường bên dưới vẫn là khung kế hoạch.
+
+Mục tiêu
+- Phối hợp tích hợp và kiểm tra endpoint POST /tickets/{id}/revoke.
+
+Phân công
+- Phát: phối hợp tích hợp/kiểm thử; ghi rõ phần việc thực hiện trực tiếp.
+- Ân: ghi riêng phần triển khai hoặc đóng góp thực tế; không quy thành công việc cá nhân của Phát.
+
+Thiết kế và cấu hình thực tế
+- API route:
+- Lambda/integration:
+- Authorization:
+- Trạng thái ticket:
+
+Kịch bản kiểm thử và kết quả
+- Request:
+- HTTP status/response:
+- Kiểm tra check-in sau revoke:
+
+Evidence
+- Đường dẫn:
+
+Ghi chú

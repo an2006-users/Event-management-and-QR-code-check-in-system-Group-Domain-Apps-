@@ -1,0 +1,35 @@
+EVENTQR WEEK 3 - KIỂM THỬ CUỐI TUẦN
+
+Trạng thái ngày 21/12/2026
+- Đã có smoke test thủ công cho luồng event, đăng ký, QR/S3, SNS, check-in và statistics; chi tiết ở 01-preparation-and-smoke-test.txt.
+- Chưa có kết quả kiểm thử tổng hợp cuối tuần bao gồm các hạng mục monitoring, revoke, rotation và mobile; không đánh dấu PASS cho các kịch bản chưa chạy.
+
+Mục tiêu
+- Tổng hợp kịch bản cuối tuần, bao gồm smoke test, monitoring, revoke, key rotation và mobile check-in theo phạm vi đã thực hiện.
+
+Phân công
+- Phát: ghi kết quả các bài kiểm thử do Phát trực tiếp chạy.
+- Ân: ghi riêng kết quả/phần việc do Ân thực hiện.
+- Hạng mục phối hợp: nêu rõ người tham gia và đóng góp, không gộp thành công việc cá nhân của một người.
+
+Môi trường và phiên bản
+- AWS account/profile/Region:
+- API endpoint/stage:
+- Source revision:
+- Thiết bị/browser:
+
+Ma trận kiểm thử
+| ID | Kịch bản | Người thực hiện/phối hợp | Kết quả mong đợi | Kết quả thực tế/HTTP | Evidence |
+|---|---|---|---|---|---|
+| | | | | | |
+| | | | | | |
+| | | | | | |
+
+Tổng kết lỗi và hạn chế
+
+
+Evidence
+- Đường dẫn:
+
+Lưu ý
+- Không điền kết quả, số liệu hoặc trạng thái PASS nếu chưa thực sự chạy và quan sát.

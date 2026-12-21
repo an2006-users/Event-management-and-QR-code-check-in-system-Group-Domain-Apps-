@@ -1,0 +1,139 @@
+EVENTQR WEEK 3 - CHUẨN BỊ VÀ SMOKE TEST
+
+1. Môi trường và người thực hiện
+- Người thực hiện: Vạn Thành Phát, MSSV 24110044.
+- AWS Account ID: 851725565467.
+- Region: us-east-1.
+- IAM: execution role LabRole; caller assumed role voclabs.
+- API: eventqr-api.
+- API ID: b0y8may98a.
+- API endpoint: https://b0y8may98a.execute-api.us-east-1.amazonaws.com
+- S3 bucket: eventqr-24110044-851725565467-2026.
+- SNS topic: eventqr-ticket-notify.
+- Secrets Manager secret ID: eventqr/hmac-key.
+- Ngày thực hiện: 21/12/2026.
+
+2. Phân biệt cách chạy test
+- `tests/smoke_test.sh` không tồn tại trong repository tại thời điểm rà soát và không được chạy.
+- Các request bên dưới được thực hiện thủ công trong AWS CloudShell bằng `curl` và AWS CLI.
+- Không lưu credential, QR payload, chữ ký QR, Secret Value hoặc URL unsubscribe trong tài liệu này.
+
+3. Kiểm tra caller identity và Region
+Lệnh đã chạy:
+
+   aws sts get-caller-identity
+   aws configure get region
+
+Kết quả:
+- Ảnh CloudShell hiển thị account 851725565467 và giao diện Region us-east-1.
+- Không sao chép UserId hoặc ARN đầy đủ từ ảnh.
+- Ảnh: evidence/week3/01-preparation/W3-00a-aws-account.jpg
+
+4. Deploy source hiện có
+Lệnh đã chạy:
+
+   cd ~/eventqr
+   export AWS_DEFAULT_REGION=us-east-1
+   export AWS_PAGER=""
+   bash infra/week2_deploy.sh 24110044 eventqr-24110044-851725565467-2026
+
+Kết quả:
+- Script hiển thị cập nhật eventqr-register, eventqr-generate-qr, eventqr-checkin và eventqr-stats.
+- Execution role: LabRole. Caller identity trong ảnh là assumed role voclabs.
+- API eventqr-api, ID b0y8may98a, endpoint https://b0y8may98a.execute-api.us-east-1.amazonaws.com.
+- Routes: POST /events, POST /register, POST /checkin, GET /tickets/{id}/qr, GET /stats.
+- Ảnh: evidence/week3/01-preparation/W3-00c-deploy.jpg
+- Đây là deploy script Week 2 để cập nhật source hiện có; không phải triển khai Alarm, Dashboard, revoke endpoint hoặc rotate-key.
+
+5. Tạo event
+Lệnh đã chạy (theo ảnh):
+
+   API="https://b0y8may98a.execute-api.us-east-1.amazonaws.com"
+   curl -i -X POST "$API/events" \
+     -H "Content-Type: application/json" \
+     -d '{"name":"EventQR Week 3 - Phat Test","startAt":"2026-12-22T08:00:00+07:00","venue":"Hoi truong A","capacity":20}'
+
+Kết quả:
+- HTTP/2 201.
+- Event: EventQR Week 3 - Phat Test; Event ID: ev3d3c1a05ee; capacity: 20.
+- Ảnh: evidence/week3/02-smoke-test/W3-01-create-event.jpg
+
+6. Đăng ký ticket
+Lệnh đã chạy theo ảnh:
+
+   EVENT_ID="ev3d3c1a05ee"
+   curl -i -X POST "$API/register" \
+     -H "Content-Type: application/json" \
+     -d "{\"eventId\":\"$EVENT_ID\",\"email\":\"24110044@student.hcmute.edu.vn\",\"fullName\":\"Van Thanh Phat\"}"
+
+Kết quả:
+- HTTP/2 201.
+- Ticket ID: tkc4dd8e843acc4ec6; trạng thái ban đầu ISSUED; DynamoDB ghi kid=v1.
+- Email đăng ký: 24110044@student.hcmute.edu.vn.
+- QR URL trả về: https://b0y8may98a.execute-api.us-east-1.amazonaws.com/tickets/tkc4dd8e843acc4ec6/qr
+- Ảnh: evidence/week3/02-smoke-test/W3-02-register-ticket.jpg
+
+7. Kiểm tra object QR trên S3
+Lệnh đã chạy:
+
+   aws s3api head-object \
+     --bucket eventqr-24110044-851725565467-2026 \
+     --key "qr/ev3d3c1a05ee/tkc4dd8e843acc4ec6.png"
+
+Kết quả hiển thị trong output:
+- Object key: qr/ev3d3c1a05ee/tkc4dd8e843acc4ec6.png
+- Content-Type: image/png.
+- ContentLength: 566 bytes.
+- ServerSideEncryption: AES256.
+- Ảnh: evidence/week3/02-smoke-test/W3-03-verify-qr-s3.jpg
+
+8. Nhận email SNS
+- Email thông báo vé đã được nhận tại địa chỉ đăng ký.
+- Ảnh: evidence/week3/02-smoke-test/W3-04-sns-email.jpg
+- Ảnh hiển thị email người nhận và link QR; email được nêu ở bước đăng ký. Không sao chép unsubscribe URL vào notes.
+
+9. Check-in
+Lệnh lấy QR payload được chạy trong CloudShell vào biến shell; payload không được in hoặc lưu vào tài liệu:
+
+   TICKET_ID="tkc4dd8e843acc4ec6"
+   QR_PAYLOAD=$(aws dynamodb get-item \
+     --table-name eventqr-tickets \
+     --key "{\"ticketId\":{\"S\":\"$TICKET_ID\"}}" \
+     --projection-expression "qrPayload" \
+     --query 'Item.qrPayload.S' \
+     --output text)
+
+Request đã chạy:
+
+   curl -i -X POST "$API/checkin" \
+     -H "Content-Type: application/json" \
+     -d "{\"qrPayload\":\"$QR_PAYLOAD\",\"gateId\":\"gate-A\"}"
+
+Kết quả:
+- HTTP/2 200.
+- Theo kết quả DynamoDB được cung cấp: status=CHECKED_IN, gateId=gate-A, có checkedInAt.
+- Ảnh W3-05 cho thấy lệnh gọi và HTTP 200; không hiển thị trực tiếp item DynamoDB sau update.
+- Ảnh: evidence/week3/02-smoke-test/W3-05-checkin-success.jpg
+
+10. Event statistics
+Lệnh đã chạy:
+
+   curl -i "$API/stats?eventId=ev3d3c1a05ee"
+
+Kết quả:
+- HTTP/2 200.
+- registered=1; checkedIn=1; checkInRate=1.0.
+- capacity=20; registeredCount=1; checkedInCount=1.
+- Ảnh: evidence/week3/02-smoke-test/W3-06-event-statistics.jpg
+
+11. Rà soát HMAC secret
+- Đã đọc lambdas/common/eventqr_common.py: source đọc AWSCURRENT/AWSPREVIOUS, dùng kid và cache khóa 300 giây.
+- Lệnh được ghi nhận đã dùng: `aws secretsmanager list-secret-version-ids` (các tùy chọn CLI cụ thể không được lưu trong thông tin hiện có).
+- Kết quả được cung cấp: chỉ có version AWSCURRENT; không có AWSPREVIOUS.
+- Chưa thực hiện xoay khóa và chưa test QR cũ sau rotation.
+- Ảnh Week 1 evidence/07-testing/13-secrets-manager-retrieve-success.jpg hiển thị Secret Value. Không đưa value vào tài liệu; hạn chế phát tán ảnh này.
+
+12. Tổng kết
+- Smoke test được thực hiện thủ công ngày 21/12/2026.
+- Không chạy tests/smoke_test.sh.
+- Không thực hiện AWS alarms, dashboard, log retention, revoke ticket, key rotation hoặc GitHub Pages/mobile testing trong phạm vi kết quả này.
