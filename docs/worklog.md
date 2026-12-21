@@ -74,3 +74,15 @@ Mỗi sinh viên tối thiểu 8 giờ/tuần.
 | Thành viên | Làm chung | Làm riêng | Tổng |
 |---|---|---|---|
 | Trương Hưởng Ân | 2.5 | 8.5 | 11 |
+
+## Tuần 3 (21/12 – 25/12/2026)
+### Thời gian làm chung
+
+| Ngày | Hình thức | Nội dung | Kết quả | Số giờ |
+|---|---|---|---|---|
+| 21/12 | Làm chung (cả nhóm) | Lên kế hoạch tuần 3, chia việc: Ân làm thu hồi vé, xoay khóa, GitHub Pages, threat model; Phát làm alarm, dashboard, chạy kiểm thử trên tài khoản thứ hai | Kế hoạch tuần 3 | 0.5 |
+
+### Sinh viên: Trương Hưởng Ân – MSSV: 24110005
+| Date | Task performed | Hours | AWS services / resources | Evidence | Problems & how solved |
+|---|---|---|---|---|---|
+| 21/12 | Đưa script kiểm thử tự động tests/smoke_test.sh (14 ca) lên repo, chạy sau khi deploy: 14 PASS, 0 FAIL | 0.5 | API Gateway, Lambda, DynamoDB, CloudShell | [W3-01](../evidence/week3/W3-01-smoke-test.png) | – |
