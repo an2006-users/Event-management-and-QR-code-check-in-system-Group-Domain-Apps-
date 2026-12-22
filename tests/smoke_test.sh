@@ -101,15 +101,22 @@ wait
 pair=$(printf '%s\n%s\n' "$(cat "$TMP/a")" "$(cat "$TMP/b")" | sort | tr '\n' ' ')
 echo "{}" > "$TMP/body"; check "Hai cong quet cung luc (200 + 409)" "200 409 " "$pair"
 
-# 14. Thong ke: so dang ky va so da check-in khop bo dem
+# 14-17. Thu hoi ve bang API POST /tickets/{id}/revoke (tuan 3)
+TK5=$(register "$EV" "Thu Hoi API"); QR5=$(qr_of "$TK5")
+code=$(call POST "/tickets/$TK5/revoke" '{"reason":"smoke test"}'); check "Thu hoi ve bang API" 200 "$code"
+code=$(call POST /checkin "{\"qrPayload\":\"$QR5\"}"); check "Check-in ve da thu hoi bang API" 403 "$code"
+code=$(call POST "/tickets/$TK5/revoke" '{}'); check "Thu hoi lai ve da thu hoi" 409 "$code"
+code=$(call POST "/tickets/tkkhongtontai/revoke" '{}'); check "Thu hoi ve khong ton tai" 404 "$code"
+
+# 18. Thong ke: so dang ky va so da check-in khop bo dem
 code=$(call GET "/stats?eventId=$EV")
 ok=$(python3 - "$TMP/body" <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1])); c=d.get("counters",{})
-print("ok" if d.get("registered")==3 and d.get("checkedIn")==2 and c.get("registeredCount")==3 and c.get("checkedInCount")==2 else "sai")
+print("ok" if d.get("registered")==4 and d.get("checkedIn")==2 and c.get("registeredCount")==3 and c.get("checkedInCount")==2 else "sai")
 PY
 )
-check "Thong ke (registered 3, checkedIn 2, khop bo dem)" "200 ok" "$code $ok"
+check "Thong ke (registered 4, checkedIn 2, khop bo dem)" "200 ok" "$code $ok"
 
 echo
 echo "== Tong ket: $PASS PASS, $FAIL FAIL tren $((PASS+FAIL)) ca =="
