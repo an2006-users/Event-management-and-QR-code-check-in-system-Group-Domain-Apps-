@@ -86,3 +86,6 @@ Mỗi sinh viên tối thiểu 8 giờ/tuần.
 | Date | Task performed | Hours | AWS services / resources | Evidence | Problems & how solved |
 |---|---|---|---|---|---|
 | 21/12 | Đưa script kiểm thử tự động tests/smoke_test.sh (14 ca) lên repo, chạy sau khi deploy: 14 PASS, 0 FAIL | 0.5 | API Gateway, Lambda, DynamoDB, CloudShell | [W3-01](../evidence/week3/W3-01-smoke-test.png) | – |
+| 22/12 | Viết hàm thu hồi vé POST /tickets/{id}/revoke (đổi vé sang REVOKED, ghi Blocklist), thêm hàm và route vào script deploy, deploy lại | 0.5 | Lambda, API Gateway, DynamoDB | [W3-02](../evidence/week3/W3-02-deploy-revoke.png) | `git pull` bị lỗi do file trên CloudShell đã bị sửa → bỏ thay đổi cục bộ bằng `git checkout` rồi pull lại |
+| 22/12 | Thêm 4 ca thu hồi vé vào smoke test, chạy: 18 PASS, 0 FAIL | 0.5 | Lambda, DynamoDB, CloudShell | [W3-03a](../evidence/week3/W3-03a-smoke-test-loi-thong-ke.png), [W3-03](../evidence/week3/W3-03-smoke-test-18-ca.png) | Ca thống kê FAIL do script còn số vé mong đợi cũ (`registeredCount==3`) → sửa thành 4 |
+| 22/12 | Soạn bản đầu script giám sát CloudWatch | 0.5 | CloudWatch | – | Đưa nhầm file vào thư mục EventQR_Week1_24110044 của Phát → xóa khỏi repo; theo kế hoạch phần giám sát do Phát phụ trách, Phát tạo lại ở infra/ |
