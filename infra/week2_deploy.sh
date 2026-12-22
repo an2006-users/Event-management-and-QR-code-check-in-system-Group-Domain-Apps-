@@ -61,6 +61,7 @@ deploy_fn eventqr-register    register    10 256
 deploy_fn eventqr-generate-qr generate_qr 30 256
 deploy_fn eventqr-checkin     checkin     10 256
 deploy_fn eventqr-stats       stats       10 256
+deploy_fn eventqr-revoke     revoke      10 256
 
 # ---------- 2. HTTP API ----------
 API_ID=$(aws apigatewayv2 get-apis --query "Items[?Name=='${API_NAME}'].ApiId | [0]" --output text)
@@ -102,6 +103,7 @@ add_route "POST /register"        eventqr-register
 add_route "GET /tickets/{id}/qr"  eventqr-generate-qr
 add_route "POST /checkin"         eventqr-checkin
 add_route "GET /stats"            eventqr-stats
+add_route "POST /tickets/{id}/revoke" eventqr-revoke
 
 API_URL=$(aws apigatewayv2 get-api --api-id "$API_ID" --query ApiEndpoint --output text)
 echo "$API_URL" > .api_url
