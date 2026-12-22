@@ -113,7 +113,7 @@ code=$(call GET "/stats?eventId=$EV")
 ok=$(python3 - "$TMP/body" <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1])); c=d.get("counters",{})
-print("ok" if d.get("registered")==4 and d.get("checkedIn")==2 and c.get("registeredCount")==3 and c.get("checkedInCount")==2 else "sai")
+print("ok" if d.get("registered")==4 and d.get("checkedIn")==2 and c.get("registeredCount")==4 and c.get("checkedInCount")==2 else "sai")
 PY
 )
 check "Thong ke (registered 4, checkedIn 2, khop bo dem)" "200 ok" "$code $ok"
