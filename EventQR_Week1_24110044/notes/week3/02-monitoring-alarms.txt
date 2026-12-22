@@ -1,32 +1,85 @@
+
 EVENTQR WEEK 3 - CLOUDWATCH ALARMS
 
 Trạng thái ngày 21/12/2026
-- Chưa tạo hoặc kiểm thử CloudWatch Alarms trong kết quả công việc được ghi nhận.
-- Đây vẫn là khung ghi chú kế hoạch; không điền tên alarm, threshold hoặc trạng thái thành công nếu chưa có kết quả thực tế.
+- Chưa tạo hoặc kiểm thử CloudWatch Alarms trong kết quả công việc được ghi nhận tại ngày này.
+- Nội dung ngày 21/12 được giữ làm lịch sử trước khi triển khai nhiệm vụ monitoring.
+
+Kết quả thực hiện ngày 22/12/2026
+- Đã triển khai CloudWatch Alarm trên AWS cá nhân.
+- Đã tạo đủ 8 alarm theo dõi Errors và Throttles của bốn Lambda nghiệp vụ.
+- Đã cấu hình SNS action cho cả 8 alarm.
+- Đã kiểm thử gửi thông báo SNS bằng cách mô phỏng chuyển trạng thái alarm.
+- Email cảnh báo đã được nhận tại 24110044@student.hcmute.edu.vn.
+- Đã đưa alarm kiểm thử trở về trạng thái OK.
 
 Mục tiêu
 - Theo dõi metric Errors và Throttles của bốn Lambda.
-- Gửi notification qua SNS eventqr-ticket-notify theo cấu hình đã thống nhất.
+- Gửi notification qua SNS eventqr-ticket-notify.
 
 Phạm vi/người thực hiện
-- Phần việc cá nhân dự kiến: Phát.
+- Người thực hiện: Vạn Thành Phát.
 
 Cấu hình thực tế
-- Region:
-- Alarm names:
-- Lambda/function:
-- Metric namespace/name/dimension:
-- Threshold/evaluation periods:
-- SNS action/subscription:
+- AWS Account: 851725565467
+- Region: us-east-1
+- SNS Topic: arn:aws:sns:us-east-1:851725565467:eventqr-ticket-notify
+- Email subscription: 24110044@student.hcmute.edu.vn
+- Lambda functions:
+  + eventqr-register
+  + eventqr-checkin
+  + eventqr-generate-qr
+  + eventqr-stats
+- Metric namespace: AWS/Lambda
+- Metrics: Errors và Throttles
+- Dimension: FunctionName
+- Threshold: >= 1
+- Statistic: Sum
+- Period: 300 giây
+- Evaluation periods: 1
+- Datapoints to alarm: 1
+- Missing data: notBreaching
+- SNS action: eventqr-ticket-notify
+
+Danh sách CloudWatch Alarm
+- eventqr-register-errors
+- eventqr-register-throttles
+- eventqr-checkin-errors
+- eventqr-checkin-throttles
+- eventqr-generate-qr-errors
+- eventqr-generate-qr-throttles
+- eventqr-stats-errors
+- eventqr-stats-throttles
 
 Các bước và lệnh đã thực hiện
-
+1. Kiểm tra AWS Account, Region, bốn Lambda và SNS Topic.
+2. Kiểm tra email subscription SNS.
+3. Viết và chuẩn hóa infra/week3_monitoring.sh.
+4. Chạy dry-run để kiểm tra cấu hình trước triển khai.
+5. Chạy script với tham số --apply để tạo 8 alarm.
+6. Dùng aws cloudwatch describe-alarms kiểm tra cấu hình và SNS action.
+7. Dùng aws cloudwatch set-alarm-state mô phỏng trạng thái ALARM.
+8. Kiểm tra email cảnh báo được gửi qua SNS.
+9. Đưa alarm kiểm thử về trạng thái OK.
 
 Kiểm thử alarm/notification và kết quả
-
+- Dry-run: thành công, hiển thị đủ 8 alarm dự kiến.
+- Kiểm tra triển khai: đủ 8 alarm tồn tại.
+- Kiểm tra SNS action: cả 8 alarm đều liên kết đúng SNS Topic.
+- Kiểm tra email: nhận được thông báo CloudWatch Alarm.
+- Kiểm thử chuyển trạng thái: OK -> ALARM -> OK.
+- Lần kiểm thử sử dụng set-alarm-state, không tạo lỗi Lambda thực tế.
+- Trạng thái cuối cùng được kiểm tra: OK.
 
 Evidence
-- Đường dẫn:
+- evidence/week3/03-monitoring-alarms/W3-04a-monitoring-inventory.png
+- evidence/week3/03-monitoring-alarms/W3-04b-alarm-dry-run.jpg
+- evidence/week3/03-monitoring-alarms/W3-04c-alarm-dry-run-details.jpg
+- evidence/week3/03-monitoring-alarms/W3-04-alarm.jpg
+- evidence/week3/03-monitoring-alarms/W3-05-email-alarm.jpg
 
 Ghi chú
-- Chỉ ghi nhận alarm và notification sau khi cấu hình/kiểm thử thực tế.
+- CloudWatch Alarm sử dụng metric thực tế của Lambda.
+- Trạng thái INSUFFICIENT_DATA xuất hiện khi chưa có đủ dữ liệu đánh giá.
+- Cấu hình notBreaching xử lý dữ liệu thiếu theo hướng không xem là vi phạm ngưỡng.
+- Việc kiểm thử SNS được thực hiện bằng mô phỏng trạng thái alarm, không cố tình gây lỗi Lambda.

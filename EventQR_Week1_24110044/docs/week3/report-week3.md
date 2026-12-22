@@ -11,7 +11,9 @@
   - [5. Kết quả kiểm thử](#5-kết-quả-kiểm-thử)
   - [6. Rà soát bảo mật HMAC](#6-rà-soát-bảo-mật-hmac)
   - [7. Minh chứng](#7-minh-chứng)
-  - [8. Phạm vi kết quả](#8-phạm-vi-kết-quả)
+  - [8. Kết quả theo ngày](#8-kết-quả-theo-ngày)
+    - [8.1. Ngày 21/12/2026](#81-ngày-21122026)
+    - [8.2. Ngày 22/12/2026](#82-ngày-22122026)
   - [9. Kết luận](#9-kết-luận)
   - [10. Tài liệu liên quan](#10-tài-liệu-liên-quan)
 
@@ -52,7 +54,7 @@ export AWS_PAGER=""
 bash infra/week2_deploy.sh 24110044 eventqr-24110044-851725565467-2026
 ```
 
-Ảnh triển khai hiển thị script hoàn tất, API endpoint và năm route. Script cập nhật bốn Lambda Python 3.12 và API HTTP API `eventqr-api` (ID `b0y8may98a`). Đây là cập nhật source Week 2; kết quả này không phải triển khai alarm, dashboard, retention, endpoint revoke hoặc hàm rotate-key.
+Ảnh triển khai hiển thị script hoàn tất, API endpoint và năm route. Script cập nhật bốn Lambda Python 3.12 và API HTTP API `eventqr-api` (ID `b0y8may98a`). Đây là cập nhật source Week 2 ngày 21/12; CloudWatch Alarms được triển khai riêng ngày 22/12. Không có kết quả xác nhận dashboard, log retention, endpoint revoke hoặc hàm rotate-key trong phạm vi báo cáo này.
 
 | Lambda | Vai trò trong source |
 |---|---|
@@ -109,7 +111,7 @@ Kết quả `list-secret-version-ids` được cung cấp cho lần kiểm tra n
 
 ## 7. Minh chứng
 
-Tên file thực tế đều có đuôi `.jpg` (không phải `.png`):
+Ảnh smoke test có đuôi `.jpg`; evidence monitoring gồm các file `.jpg` và `.png` theo đúng tên thực tế:
 
 | Đường dẫn | Nội dung đã xem |
 |---|---|
@@ -121,16 +123,31 @@ Tên file thực tế đều có đuôi `.jpg` (không phải `.png`):
 | `evidence/week3/02-smoke-test/W3-04-sns-email.jpg` | Email SNS đã nhận; ảnh chứa thông tin người nhận và unsubscribe URL |
 | `evidence/week3/02-smoke-test/W3-05-checkin-success.jpg` | Lệnh lấy QR payload vào biến shell và request check-in HTTP/2 200 |
 | `evidence/week3/02-smoke-test/W3-06-event-statistics.jpg` | Request stats HTTP/2 200 và số liệu trả về |
+| `evidence/week3/03-monitoring-alarms/W3-04a-monitoring-inventory.png` | Kiểm kê account, Lambda, SNS topic và alarm hiện có trước khi cấu hình |
+| `evidence/week3/03-monitoring-alarms/W3-04b-alarm-dry-run.jpg` | Kết quả dry-run, hiển thị kế hoạch alarms và cấu hình |
+| `evidence/week3/03-monitoring-alarms/W3-04c-alarm-dry-run-details.jpg` | Chi tiết dry-run cho các alarms dự kiến |
+| `evidence/week3/03-monitoring-alarms/W3-04-alarm.jpg` | CloudWatch hiển thị 8 alarms cùng trạng thái và actions enabled |
+| `evidence/week3/03-monitoring-alarms/W3-05-email-alarm.jpg` | Email cảnh báo cho alarm `eventqr-checkin-errors`, chuyển trạng thái `OK -> ALARM` trong kiểm thử |
 
 Ảnh `W3-05` cho thấy request check-in thành công nhưng không hiển thị trực tiếp item DynamoDB sau cập nhật; các thuộc tính ticket trong bảng kết quả theo thông tin kiểm tra DynamoDB được cung cấp. Các ảnh được giữ nguyên, không chỉnh sửa hoặc tạo ảnh mới.
 
-## 8. Phạm vi kết quả
+## 8. Kết quả theo ngày
 
-Kết quả ngày 21/12/2026 tập trung vào triển khai source hiện có và smoke test thủ công các API nghiệp vụ. CloudWatch Alarms/Dashboard, log retention, revoke ticket, HMAC rotation và GitHub Pages/mobile check-in không có kết quả triển khai hoặc kiểm thử trong phạm vi này; `tests/smoke_test.sh` cũng không được chạy. Các nội dung đó không được tính là thành quả của ngày này.
+### 8.1. Ngày 21/12/2026
+
+Kết quả ngày 21/12 tập trung vào triển khai source hiện có và smoke test thủ công các API nghiệp vụ như các mục trên. CloudWatch Alarms chưa được tạo trong ngày này; dashboard, log retention, revoke ticket, HMAC rotation và GitHub Pages/mobile check-in không có kết quả triển khai hoặc kiểm thử được ghi nhận. `tests/smoke_test.sh` không được chạy.
+
+### 8.2. Ngày 22/12/2026
+
+Đã triển khai 8 CloudWatch Alarms theo dõi `Errors` và `Throttles` cho `eventqr-register`, `eventqr-checkin`, `eventqr-generate-qr` và `eventqr-stats`. Cả 8 alarm được cấu hình SNS action tới `eventqr-ticket-notify`. Đã kiểm tra cấu hình alarm và nhận email cảnh báo qua email subscription đã xác nhận.
+
+Đã kiểm thử luồng thông báo bằng `aws cloudwatch set-alarm-state`, mô phỏng chuyển trạng thái `OK → ALARM → OK`. Đây là kiểm thử chuyển trạng thái alarm có kiểm soát; không tạo lỗi Lambda thực tế. Worklog ghi nhận thời lượng ngày 22/12 là 1 giờ 30 phút.
+
+Dashboard, log retention, revoke ticket, HMAC rotation và GitHub Pages/mobile check-in không được tính là công việc đã hoàn thành nếu chưa có kết quả hoặc evidence tương ứng.
 
 ## 9. Kết luận
 
-Trong ngày 21/12/2026, em đã cập nhật bốn Lambda hiện có và API `eventqr-api` trên account `851725565467`, sau đó thực hiện smoke test thủ công cho luồng event → register → QR/S3/SNS → check-in → statistics. Các response được đối chiếu với sáu ảnh smoke-test thực tế.
+Ngày 21/12/2026, em đã cập nhật bốn Lambda hiện có và API `eventqr-api` trên account `851725565467`, sau đó thực hiện smoke test thủ công cho luồng event → register → QR/S3/SNS → check-in → statistics. Ngày 22/12/2026, em triển khai và xác minh 8 CloudWatch Alarms cho Errors/Throttles, cấu hình SNS action và nhận email cảnh báo. Kiểm thử `OK → ALARM → OK` dùng `set-alarm-state`, không phát sinh lỗi Lambda thực tế.
 
 Phần rà soát HMAC xác nhận source hỗ trợ hai version stage và cache 300 giây, trong khi kết quả liệt kê version hiện chỉ có `AWSCURRENT`. Vì chưa xoay khóa, tương thích QR cũ sau rotation chưa được kiểm thử. Ảnh Secret Value Week 1 vẫn là rủi ro bảo mật; không có key material nào được đưa vào báo cáo.
 

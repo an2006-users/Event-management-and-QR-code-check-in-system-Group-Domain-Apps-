@@ -1,20 +1,17 @@
 # Thiết kế kỹ thuật EventQR — Week 3
 
-> Bản này mô tả kiến trúc source hiện có và những thành phần được thể hiện trong triển khai/smoke test ngày 21/12/2026. Hạng mục chỉ nằm trong kế hoạch được phân biệt riêng.
+> Bản này mô tả kiến trúc EventQR đã triển khai và các kết quả được xác minh ngày 21/12/2026, 22/12/2026.
 
 ## Mục lục
 
 1. [Kiến trúc triển khai](#1-kiến-trúc-triển-khai)
 2. [CloudWatch Alarms](#2-cloudwatch-alarms)
-3. [CloudWatch Dashboard](#3-cloudwatch-dashboard)
-4. [Log retention](#4-log-retention)
-5. [HMAC và quản lý khóa](#5-hmac-và-quản-lý-khóa)
-6. [Các chức năng phối hợp](#6-các-chức-năng-phối-hợp)
-7. [Tài liệu liên quan](#7-tài-liệu-liên-quan)
+3. [HMAC và quản lý khóa](#3-hmac-và-quản-lý-khóa)
+4. [Tài liệu liên quan](#4-tài-liệu-liên-quan)
 
 ## 1. Kiến trúc triển khai
 
-Môi trường kiểm thử: account `851725565467`, Region `us-east-1`, API `eventqr-api` (ID `b0y8may98a`), endpoint `https://b0y8may98a.execute-api.us-east-1.amazonaws.com`. Lệnh triển khai sử dụng execution role `LabRole`; ảnh caller identity hiển thị assumed role `voclabs`. Script Week 2 cập nhật bốn Lambda hiện có; smoke test không thêm dịch vụ AWS hoặc Lambda mới.
+Môi trường kiểm thử: account `851725565467`, Region `us-east-1`, API `eventqr-api` (ID `b0y8may98a`), endpoint `https://b0y8may98a.execute-api.us-east-1.amazonaws.com`. Lệnh triển khai sử dụng execution role `LabRole`; ảnh caller identity hiển thị assumed role `voclabs`. Source triển khai bốn Lambda nghiệp vụ qua API Gateway HTTP API.
 
 ```mermaid
 flowchart LR
@@ -30,6 +27,7 @@ flowchart LR
     S3[(S3 QR bucket)]
     SNS[SNS eventqr-ticket-notify]
     SM[Secrets Manager eventqr/hmac-key]
+    CW[CloudWatch Alarms<br/>Errors / Throttles]
 
     U --> API
     API -->|POST /events, POST /register| REG
@@ -43,6 +41,11 @@ flowchart LR
     QR --> S3
     QR --> SNS
     QR --> SM
+    REG -. Lambda metrics .-> CW
+    QR -. Lambda metrics .-> CW
+    CHECK -. Lambda metrics .-> CW
+    STATS -. Lambda metrics .-> CW
+    CW -->|Alarm action| SNS
     CHECK --> BLOCK
     CHECK --> TICKETS
     CHECK --> EVENTS
@@ -51,9 +54,9 @@ flowchart LR
     STATS --> TICKETS
 ```
 
-Luồng đã được smoke test là tạo event → đăng ký ticket → generate-QR bất đồng bộ → S3/SNS → check-in → stats. Các request kiểm thử trả HTTP 201 cho event/register, HTTP 200 cho check-in/stats. DynamoDB item details được ghi theo kết quả kiểm tra được cung cấp.
+Luồng smoke test ngày 21/12/2026 là tạo event → đăng ký ticket → generate-QR bất đồng bộ → lưu ảnh QR lên S3 và gửi email qua SNS → check-in → truy vấn stats. Tạo event và đăng ký trả HTTP 201; check-in và stats trả HTTP 200. Trạng thái ticket sau check-in được xác nhận trong DynamoDB.
 
-### Thành phần triển khai trong smoke test
+### Thành phần và cấu hình đã xác minh
 
 | Thành phần | Cấu hình/luồng đã kiểm tra |
 |---|---|
@@ -64,7 +67,7 @@ Luồng đã được smoke test là tạo event → đăng ký ticket → gener
 | SNS | `eventqr-ticket-notify`; email đăng ký nhận thông báo ticket. |
 | Secrets Manager | `eventqr/hmac-key`; source đọc stages `AWSCURRENT`/`AWSPREVIOUS`. |
 | IAM | Script chỉ định execution role `LabRole`; CloudShell caller được ảnh chụp nhận diện là assumed role `voclabs`. |
-| CloudWatch | Không có evidence trong bộ smoke test xác nhận cấu hình alarms, dashboard hoặc log retention. |
+| CloudWatch | Tám alarms theo dõi Errors/Throttles cho bốn Lambda; có SNS action tới `eventqr-ticket-notify` và email cảnh báo đã được nhận ngày 22/12. |
 
 | Method | Route | Lambda theo script |
 |---|---|---|
@@ -76,34 +79,21 @@ Luồng đã được smoke test là tạo event → đăng ký ticket → gener
 
 ## 2. CloudWatch Alarms
 
-Kế hoạch Week 3 nêu Errors và Throttles cho bốn Lambda, cùng SNS action tới `eventqr-ticket-notify`. Không có kết quả tạo hoặc kiểm thử alarms trong phần công việc ngày 21/12/2026 được ghi nhận; thiết kế này không mô tả chúng như thành phần đã triển khai.
+Ngày 22/12/2026 đã triển khai 8 alarms cho bốn Lambda `eventqr-register`, `eventqr-checkin`, `eventqr-generate-qr` và `eventqr-stats`, theo dõi hai metric `Errors` và `Throttles`. Cả 8 alarm có action tới SNS topic `eventqr-ticket-notify`; email cảnh báo đã được nhận.
 
-## 3. CloudWatch Dashboard
+Theo `infra/week3_monitoring.sh` và ghi chú monitoring, cấu hình gồm namespace `AWS/Lambda`, dimension `FunctionName`, statistic `Sum`, threshold `>= 1`, period 300 giây, một evaluation period/datapoint-to-alarm và missing data `notBreaching`. Kiểm thử notification dùng `aws cloudwatch set-alarm-state` để mô phỏng `OK → ALARM → OK`; không tạo lỗi Lambda thực tế. Evidence và kết quả được ghi tại [ghi chú CloudWatch Alarms](../../notes/week3/02-monitoring-alarms.txt) và [thư mục evidence monitoring](../../evidence/week3/03-monitoring-alarms/).
 
-Dashboard mục tiêu `EventQR` dự kiến hiển thị Lambda Invocations, Errors, Duration và API Gateway requests. Không có ảnh hoặc cấu hình dashboard trong evidence smoke test; dashboard không thuộc kiến trúc đã xác nhận tại ngày kiểm thử.
+## 3. HMAC và quản lý khóa
 
-## 4. Log retention
+Secrets Manager lưu secret `eventqr/hmac-key`. Trong `lambdas/common/eventqr_common.py`, `_load_keys()` đọc các stage `AWSCURRENT` và `AWSPREVIOUS`, lấy các trường `kid` và `key`, và cache khóa trong execution environment Lambda với TTL 300 giây. `current_key()` dùng khóa hiện hành để ký QR mới; `key_for(kid)` tra cứu khóa theo `kid` khi xác minh QR. Kết quả version listing tại lần kiểm tra ghi nhận phiên bản có stage `AWSCURRENT`.
 
-- Mục tiêu kế hoạch là 14 ngày cho `/aws/lambda/eventqr-register`, `/aws/lambda/eventqr-generate-qr`, `/aws/lambda/eventqr-checkin`, `/aws/lambda/eventqr-stats`.
-- Không có kết quả cấu hình retention 14 ngày trong evidence của đợt smoke test.
-
-## 5. HMAC và quản lý khóa
-
-`lambdas/common/eventqr_common.py` tìm version `AWSCURRENT` và `AWSPREVIOUS`, đọc các trường `kid` và `key`, dùng `kid` để chọn khóa xác minh và cache kết quả 300 giây trong execution environment. Kết quả `list-secret-version-ids` được cung cấp cho thấy tại thời điểm kiểm tra chỉ có `AWSCURRENT`. HMAC rotation và kiểm thử tương thích QR cũ chưa được thực hiện.
-
-## 6. Các chức năng phối hợp
-
-- **Revoke ticket:** source/deploy script được rà soát không có route `POST /tickets/{id}/revoke`; không có kết quả tích hợp trong ngày kiểm thử.
-- **HMAC key rotation:** không có thao tác xoay khóa hoặc kết quả check-in vé cũ sau rotation.
-- **GitHub Pages/mobile:** không có kết quả kiểm tra trang hoặc giao diện check-in trên điện thoại.
-- Đây là trạng thái phạm vi theo thông tin và minh chứng đã rà soát; không quy công việc của thành viên khác thành kết quả của Vạn Thành Phát.
-
-## 7. Tài liệu liên quan
+## 4. Tài liệu liên quan
 
 - [Báo cáo Week 3](report-week3.md)
 - [Risk register](risk.md)
 - [Threat model](threat-model.md)
 - [Worklog](worklog.md)
 - [Báo cáo Week 2](../week2/report-week2.md)
-- [Notes Week 3](../../notes/week3/01-preparation-and-smoke-test.txt)
+- [Ghi chú smoke test](../../notes/week3/01-preparation-and-smoke-test.txt)
+- [Ghi chú CloudWatch Alarms](../../notes/week3/02-monitoring-alarms.txt)
 - [Evidence Week 3](../../evidence/week3/)
