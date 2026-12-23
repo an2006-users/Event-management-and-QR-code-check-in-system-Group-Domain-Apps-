@@ -6,12 +6,16 @@ Trạng thái ngày 21/12/2026
 - Nội dung ngày 21/12 được giữ làm lịch sử trước khi triển khai nhiệm vụ monitoring.
 
 Kết quả thực hiện ngày 22/12/2026
-- Đã triển khai CloudWatch Alarm trên AWS cá nhân.
+- Đã triển khai CloudWatch Alarms trên AWS Academy Learner Lab.
 - Đã tạo đủ 8 alarm theo dõi Errors và Throttles của bốn Lambda nghiệp vụ.
 - Đã cấu hình SNS action cho cả 8 alarm.
 - Đã kiểm thử gửi thông báo SNS bằng cách mô phỏng chuyển trạng thái alarm.
 - Email cảnh báo đã được nhận tại 24110044@student.hcmute.edu.vn.
 - Đã đưa alarm kiểm thử trở về trạng thái OK.
+
+Xác minh cuối ngày 24/12/2026
+- Cả 8 alarms được kiểm tra ở trạng thái OK.
+- Mốc trạng thái này được ghi nhận riêng với ảnh alarm chụp trước đó; không suy ra trạng thái ngày 24/12 từ ảnh cũ.
 
 Mục tiêu
 - Theo dõi metric Errors và Throttles của bốn Lambda.
@@ -24,7 +28,7 @@ Cấu hình thực tế
 - AWS Account: 851725565467
 - Region: us-east-1
 - SNS Topic: arn:aws:sns:us-east-1:851725565467:eventqr-ticket-notify
-- Email subscription: 24110044@student.hcmute.edu.vn
+- Email subscription: đã xác nhận
 - Lambda functions:
   + eventqr-register
   + eventqr-checkin

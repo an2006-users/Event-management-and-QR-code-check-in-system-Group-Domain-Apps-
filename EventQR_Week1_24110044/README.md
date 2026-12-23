@@ -16,6 +16,12 @@ Week 2 đã hoàn thành các luồng nghiệp vụ cốt lõi trên AWS Academy
 
 Kết quả được ghi nhận gồm `POST /events` và `POST /register` HTTP 201; QR/S3 và email SNS thành công; hai request check-in đồng thời lần lượt HTTP 200/409; `GET /stats` HTTP 200. Event ID `eve00f46839a`, Ticket ID `tk0088151e0d3f4734`, API `https://b0y8may98a.execute-api.us-east-1.amazonaws.com`. Báo cáo, thiết kế và đánh giá rủi ro chi tiết nằm trong `docs/week2/`; ảnh minh chứng nằm trong `evidence/week2/`.
 
+## Trạng thái Week 3
+
+Week 3 bổ sung giám sát CloudWatch, Dashboard `EventQR-Week3`, log retention, thu hồi vé, xoay khóa HMAC, kiểm thử giao diện GitHub Pages và xác minh cuối AWS Academy Learner Lab. Tại lần xác minh ngày 24/12/2026, 6 Lambda có Python 3.12, State `Active` và LastUpdateStatus `Successful`; cả 8 alarms Errors/Throttles ở trạng thái `OK`.
+
+Tổng hợp smoke test được cung cấp là 18/18 PASS, 0 FAIL. Bản ghi chi tiết phân biệt kết quả đó với ảnh/source hiện có; xem [báo cáo Week 3](docs/week3/report-week3.md). Tài liệu kỹ thuật, threat model, risk register và worklog nằm trong `docs/week3/`; evidence cuối AWS tại `evidence/week3/09-final-verification/`.
+
 ## Dịch vụ nền tảng Week 1
 
 - Các mục dưới đây mô tả tài nguyên nền tảng đã chuẩn bị ở Week 1; các luồng nghiệp vụ tích hợp được thực hiện ở Week 2.
@@ -48,6 +54,11 @@ Các kiểm thử độc lập ở Week 1 là bước chuẩn bị nền tảng;
 - [Báo cáo Week 2](docs/week2/report-week2.md)
 - [Worklog Week 2](docs/week2/worklog.md)
 - [Risk register Week 2](docs/week2/risk.md)
+- [Thiết kế Week 3](docs/week3/design.md)
+- [Báo cáo Week 3](docs/week3/report-week3.md)
+- [Risk register Week 3](docs/week3/risk.md)
+- [Threat Model Week 3](docs/week3/threat-model.md)
+- [Worklog Week 3](docs/week3/worklog.md)
 
 
 

@@ -1,32 +1,45 @@
 EVENTQR WEEK 3 - CLOUDWATCH DASHBOARD
 
-Trạng thái ngày 21/12/2026
-- Chưa có kết quả tạo hoặc kiểm thử dashboard EventQR trong phạm vi công việc được ghi nhận.
-- Các trường bên dưới vẫn là khung kế hoạch; chỉ điền sau khi dashboard thực sự được cấu hình và kiểm tra.
+KẾT QUẢ NGÀY 23/12/2026
+- Dashboard `EventQR-Week3` được kiểm tra trên Amazon CloudWatch.
+- Dashboard hiển thị widget Lambda Errors/Throttles và Lambda Invocations cho bốn Lambda chính.
 
-Mục tiêu
-- Tạo dashboard EventQR theo dõi Lambda invocations, errors, duration và API Gateway requests.
+1. MỤC TIÊU
+- Kiểm tra dashboard giám sát hoạt động của các Lambda chính.
+- Đối chiếu tên dashboard và các widget với evidence hiện có.
 
-Phạm vi/người thực hiện
-- Phần việc cá nhân dự kiến: Phát.
+2. MÔI TRƯỜNG VÀ PHẠM VI
+- Người thực hiện: Vạn Thành Phát, MSSV 24110044.
+- AWS Academy Learner Lab; Account ID: `851725565467`; Region: `us-east-1`.
+- Dashboard: `EventQR-Week3`.
+- Lambda: `eventqr-register`, `eventqr-generate-qr`, `eventqr-checkin`, `eventqr-stats`.
 
-Thông tin dashboard
-- Tên:
-- Region:
-- ARN:
-- Khoảng thời gian:
+3. CÁC BƯỚC ĐÃ ĐƯỢC GHI NHẬN
+1. Mở dashboard trong Amazon CloudWatch.
+2. Kiểm tra widget Lambda Errors/Throttles và Lambda Invocations.
+3. Đối chiếu dashboard tồn tại trong lần xác minh AWS cuối kỳ.
 
-Widgets/metrics đã cấu hình
-- Lambda invocations:
-- Lambda errors:
-- Lambda duration:
-- API Gateway requests:
-- Dimension/statistic/period:
+4. LỆNH ĐÃ CHẠY
+- Ảnh xác minh cuối kỳ hiển thị lệnh chỉ đọc danh sách dashboard:
 
-Kiểm tra hiển thị và kết quả
+    aws cloudwatch list-dashboards --output table
 
+- Không có lệnh tạo/cập nhật dashboard được ghi nguyên văn; không khôi phục lệnh theo suy đoán.
 
-Evidence
-- Đường dẫn:
+5. KẾT QUẢ KIỂM TRA
+| Hạng mục | Kết quả |
+|---|---|
+| Dashboard | `EventQR-Week3` tồn tại và đã được kiểm tra |
+| Widget | Lambda Errors/Throttles và Lambda Invocations |
+| API Gateway metrics | Không ghi nhận trong dashboard evidence hiện có |
 
-Ghi chú
+6. ẢNH MINH CHỨNG
+- `evidence/week3/04-cloudwatch-dashboard/W3-08a-dashboard.jpg`
+- `evidence/week3/09-final-verification/W3-12-final-aws-verification.jpg`
+
+7. GHI CHÚ KỸ THUẬT
+- Ảnh dashboard xác nhận tên và các widget hiển thị.
+- Không ghi nhận ARN hoặc cấu hình khoảng thời gian quan sát cố định; không suy ra cấu hình đó từ khoảng thời gian đang hiển thị trong ảnh.
+
+8. KẾT LUẬN
+- Dashboard `EventQR-Week3` được xác minh với widget Errors/Throttles và Invocations cho các Lambda chính.

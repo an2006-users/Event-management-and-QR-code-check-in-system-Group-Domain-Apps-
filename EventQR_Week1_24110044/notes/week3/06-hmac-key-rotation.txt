@@ -1,29 +1,59 @@
 EVENTQR WEEK 3 - HMAC KEY ROTATION
 
-Trạng thái rà soát ngày 21/12/2026
-- Source hỗ trợ đọc AWSCURRENT/AWSPREVIOUS và cache khóa 300 giây; version listing được cung cấp chỉ có AWSCURRENT.
-- Không thực hiện rotation và không kiểm thử check-in của vé cũ sau rotation. Không ghi key material vào tài liệu.
+KẾT QUẢ NGÀY 23/12/2026
+- Secret `eventqr/hmac-key` ghi nhận `v1` ở `AWSPREVIOUS` và `v2` ở `AWSCURRENT`.
+- Theo kết quả kiểm thử được cung cấp, vé có `kid=v1` và `kid=v2` đều check-in thành công sau rotation.
 
-Mục tiêu
-- Phối hợp kiểm tra rotate-key và khả năng check-in của vé cũ sau khi xoay khóa.
+1. MỤC TIÊU
+- Xác minh version stage của khóa HMAC sau rotation.
+- Kiểm tra source và kết quả sử dụng vé ký bằng khóa cũ, khóa mới.
 
-Phân công
-- Phát: phối hợp kiểm tra và ghi kết quả thực tế.
-- Ân: ghi riêng phần triển khai hoặc đóng góp thực tế; không quy thành công việc cá nhân của Phát.
+2. MÔI TRƯỜNG VÀ PHẠM VI
+- Người thực hiện: Vạn Thành Phát, MSSV 24110044.
+- AWS Academy Learner Lab; Account ID: `851725565467`; Region: `us-east-1`.
+- Secrets Manager secret: `eventqr/hmac-key`.
+- Source đối chiếu: `lambdas/common/eventqr_common.py`.
+- Không ghi Secret Value, HMAC key hoặc QR payload.
 
-Thông tin phiên bản khóa (không ghi key material)
-- Trước rotation: kid/version
-- Sau rotation: kid/version
-- Thời điểm:
+3. CÁC BƯỚC ĐÃ ĐƯỢC GHI NHẬN
+1. Kiểm tra version stages của secret trong AWS Secrets Manager.
+2. Đối chiếu cách source đọc `AWSCURRENT` và `AWSPREVIOUS`, chọn khóa theo `kid` và cache khóa.
+3. Kiểm tra khả năng dùng vé cũ và vé mới sau rotation theo kết quả được cung cấp.
+4. Kiểm tra trạng thái automatic rotation.
 
-Kịch bản và kết quả
-- QR/ticket mới:
-- Vé cũ:
-- Check-in trước/sau rotation:
-- HTTP status/response:
+4. LỆNH ĐÃ CHẠY
+- Ảnh xác minh version stages hiển thị lệnh:
 
-Evidence
-- Đường dẫn:
+    aws secretsmanager list-secret-version-ids \
+      --secret-id eventqr/hmac-key \
+      --include-deprecated \
+      --query 'Versions[*].[VersionId,VersionStages]' \
+      --output table
 
-An toàn
-- Tuyệt đối không ghi Secret Value, HMAC key hoặc QR payload vào notes/evidence.
+- Không có lệnh rotation được ghi nguyên văn; không tự tạo lệnh thay đổi secret.
+
+5. KẾT QUẢ KIỂM TRA
+| Hạng mục | Kết quả |
+|---|---|
+| Khóa cũ | `v1` được gắn stage `AWSPREVIOUS` |
+| Khóa mới | `v2` được gắn stage `AWSCURRENT` |
+| Source | Đọc được cả hai stage; cache khóa có TTL 300 giây |
+| Vé dùng `kid=v2` | Check-in thành công theo kết quả kiểm thử được cung cấp |
+| Vé dùng `kid=v1` | Check-in thành công sau rotation theo kết quả kiểm thử được cung cấp |
+| Trạng thái cuối hai ticket | `CHECKED_IN` theo kết quả được cung cấp |
+| Automatic rotation | `Disabled`; chưa triển khai rotation Lambda |
+
+6. ẢNH MINH CHỨNG
+- Overview secret: `evidence/week3/07-hmac-key-rotation/W3-11b-hmac-secret-overview.jpg`
+- Chi tiết version trước rotation: `evidence/week3/07-hmac-key-rotation/W3-11c-hmac-secret-version-details.jpg`
+- Cấu hình automatic rotation: `evidence/week3/07-hmac-key-rotation/W3-11d-hmac-rotation-settings.jpg`
+- Source hỗ trợ khóa cũ: `evidence/week3/07-hmac-key-rotation/W3-11e-hmac-previous-key-support.jpg`
+- Source dùng khóa hiện hành: `evidence/week3/07-hmac-key-rotation/W3-11f-hmac-current-key-support.jpg`
+- Version stages sau rotation: `evidence/week3/07-hmac-key-rotation/W3-11g-hmac-rotation-verified.jpg`
+
+7. GHI CHÚ KỸ THUẬT
+- Evidence xác nhận version stages, source và trạng thái automatic rotation; ảnh không hiển thị trực tiếp HTTP response của hai lần check-in.
+- Tuyệt đối không ghi Secret Value, HMAC key hoặc QR payload vào notes.
+
+8. KẾT LUẬN
+- Rotation chuyển `v1` sang `AWSPREVIOUS` và `v2` sang `AWSCURRENT`; kết quả được cung cấp ghi nhận vé cũ và vé mới đều check-in thành công.

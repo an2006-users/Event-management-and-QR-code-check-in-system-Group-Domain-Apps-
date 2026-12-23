@@ -1,35 +1,60 @@
-EVENTQR WEEK 3 - KIỂM THỬ CUỐI TUẦN
+EVENTQR WEEK 3 - KIỂM THỬ CUỐI TUẦN VÀ XÁC MINH AWS
 
-Trạng thái ngày 21/12/2026
-- Đã có smoke test thủ công cho luồng event, đăng ký, QR/S3, SNS, check-in và statistics; chi tiết ở 01-preparation-and-smoke-test.txt.
-- Chưa có kết quả kiểm thử tổng hợp cuối tuần bao gồm các hạng mục monitoring, revoke, rotation và mobile; không đánh dấu PASS cho các kịch bản chưa chạy.
+KẾT QUẢ NGÀY 24/12/2026
+- Tổng kết smoke test được cung cấp là 18 PASS, 0 FAIL.
+- Evidence cuối kỳ ghi nhận 6 Lambda, 8 CloudWatch Alarms và Dashboard `EventQR-Week3`.
 
-Mục tiêu
-- Tổng hợp kịch bản cuối tuần, bao gồm smoke test, monitoring, revoke, key rotation và mobile check-in theo phạm vi đã thực hiện.
+1. MỤC TIÊU
+- Tổng hợp kết quả smoke test và các luồng chức năng được kiểm tra trong Week 3.
+- Xác minh trạng thái inventory AWS vào ngày 24/12/2026.
 
-Phân công
-- Phát: ghi kết quả các bài kiểm thử do Phát trực tiếp chạy.
-- Ân: ghi riêng kết quả/phần việc do Ân thực hiện.
-- Hạng mục phối hợp: nêu rõ người tham gia và đóng góp, không gộp thành công việc cá nhân của một người.
+2. MÔI TRƯỜNG VÀ PHẠM VI
+- Người thực hiện: Vạn Thành Phát, MSSV 24110044.
+- AWS Academy Learner Lab; Account ID: `851725565467`; Region: `us-east-1`.
+- API: `eventqr-api`, ID `b0y8may98a`.
+- Phân biệt kết quả có evidence trực tiếp với kết quả tổng hợp do em cung cấp.
 
-Môi trường và phiên bản
-- AWS account/profile/Region:
-- API endpoint/stage:
-- Source revision:
-- Thiết bị/browser:
+3. CÁC BƯỚC ĐÃ ĐƯỢC GHI NHẬN
+1. Tổng hợp kết quả các luồng tạo event, đăng ký ticket, QR/S3, SNS, check-in và thống kê.
+2. Đối chiếu các nhóm evidence CloudWatch, revoke, HMAC rotation và GitHub Pages.
+3. Kiểm tra inventory Lambda, CloudWatch Alarms và Dashboard cuối kỳ.
 
-Ma trận kiểm thử
-| ID | Kịch bản | Người thực hiện/phối hợp | Kết quả mong đợi | Kết quả thực tế/HTTP | Evidence |
-|---|---|---|---|---|---|
-| | | | | | |
-| | | | | | |
-| | | | | | |
+4. LỆNH ĐÃ CHẠY
+- Không có lệnh hoặc test runner đầy đủ cho 18 trường hợp được lưu trong workspace.
+- `scripts/loadtest/double_checkin.sh` là script riêng cho check-in đồng thời, không phải suite 18 test case.
+- Không ghi lại một lệnh tổng hợp không có trong hồ sơ.
 
-Tổng kết lỗi và hạn chế
+5. KẾT QUẢ KIỂM TRA
+| Hạng mục | Kết quả | Căn cứ |
+|---|---|---|
+| Smoke test tổng hợp ngày 24/12/2026 | 18 PASS, 0 FAIL theo kết quả do em cung cấp | Chi tiết được tổng hợp trong `docs/week3/report-week3.md`; không có output theo từng ca trong workspace |
+| Smoke test nghiệp vụ | Tạo event, đăng ký ticket, tạo/lưu QR, SNS email, check-in và statistics | `notes/week3/01-preparation-and-smoke-test.txt`, `evidence/week3/02-smoke-test/` |
+| Check-in GitHub Pages | HTTP 200 khi check-in thành công; HTTP 409 khi quét lại ticket đã check-in | `evidence/week3/08-github-pages/W3-09-trang-checkin-ok.jpg`, `evidence/week3/08-github-pages/W3-10-trang-checkin-409.jpg` |
+| CloudWatch Alarms | 8 alarms Errors/Throttles cho 4 Lambda; SNS action tới `eventqr-ticket-notify`; email đã nhận; `OK → ALARM → OK` mô phỏng bằng `set-alarm-state` | `notes/week3/02-monitoring-alarms.txt`, `evidence/week3/03-monitoring-alarms/` |
+| CloudWatch Dashboard | `EventQR-Week3`, widget Lambda Invocations, Errors và Throttles | `evidence/week3/04-cloudwatch-dashboard/W3-08a-dashboard.jpg` |
+| Log retention | Sáu Lambda log groups, retention 14 ngày | `evidence/week3/05-log-retention/W3-09a-log-retention-14-days.jpg` |
+| Revoke ticket | HTTP 404 với ticket không tồn tại; HTTP 200 khi revoke ticket hợp lệ; HTTP 403 khi check-in ticket đã revoke | `notes/week3/05-revoke-ticket.txt`, `evidence/week3/06-revoke-ticket/` |
+| HMAC key rotation | `v1` ở `AWSPREVIOUS`, `v2` ở `AWSCURRENT`; check-in vé mới và vé cũ thành công theo kết quả được cung cấp; automatic rotation `Disabled` | `notes/week3/06-hmac-key-rotation.txt`, `evidence/week3/07-hmac-key-rotation/` |
+| Xác minh AWS cuối kỳ | 6/6 Lambda Active/Successful trên Python 3.12; 8 alarms `OK`; Dashboard tồn tại | `evidence/week3/09-final-verification/W3-12-final-aws-verification.jpg` |
 
+6. ẢNH MINH CHỨNG
+- Smoke test nghiệp vụ: `evidence/week3/02-smoke-test/`
+- CloudWatch Alarms: `evidence/week3/03-monitoring-alarms/`
+- Dashboard: `evidence/week3/04-cloudwatch-dashboard/W3-08a-dashboard.jpg`
+- Log retention: `evidence/week3/05-log-retention/W3-09a-log-retention-14-days.jpg`
+- Thu hồi vé: `evidence/week3/06-revoke-ticket/`
+- HMAC rotation: `evidence/week3/07-hmac-key-rotation/`
+- GitHub Pages: `evidence/week3/08-github-pages/`
+- Xác minh cuối kỳ: `evidence/week3/09-final-verification/W3-12-final-aws-verification.jpg`
 
-Evidence
-- Đường dẫn:
+7. GHI CHÚ KỸ THUẬT
+- `set-alarm-state` mô phỏng chuyển trạng thái alarm; không tạo lỗi Lambda thực tế.
+- 18/18 là kết quả tổng hợp được cung cấp; workspace không có thư mục `tests/`, test runner 18 case hoặc output đầy đủ theo từng trường hợp.
+- Evidence GitHub Pages ghi nhận 200/409; hai kết quả này không tự chứng minh hai request được gửi đồng thời.
+- Evidence xác nhận version stages HMAC và source hỗ trợ hai stage; ảnh không hiển thị trực tiếp HTTP response của hai lần check-in sau rotation.
+- Hai cập nhật ticket và blocklist khi revoke không được xem là một transaction nguyên tử.
+- Worklog ghi 1 giờ ngày 23/12 cho Dashboard, log retention và revoke ticket. HMAC rotation ngày 23/12 và công việc ngày 24/12 không có thời lượng riêng được xác nhận.
+- Source `eventqr-revoke` và source giao diện GitHub Pages không có trong workspace để rà soát tại chỗ.
 
-Lưu ý
-- Không điền kết quả, số liệu hoặc trạng thái PASS nếu chưa thực sự chạy và quan sát.
+8. KẾT LUẬN
+- Tổng kết được cung cấp ghi nhận 18 PASS, 0 FAIL; các evidence và giới hạn có thể đối chiếu được dẫn riêng theo từng hạng mục.

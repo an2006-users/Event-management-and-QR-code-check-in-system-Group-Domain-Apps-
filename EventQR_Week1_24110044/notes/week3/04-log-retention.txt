@@ -1,27 +1,46 @@
-EVENTQR WEEK 3 - LOG RETENTION
+EVENTQR WEEK 3 - CLOUDWATCH LOG RETENTION
 
-Trạng thái ngày 21/12/2026
-- Chưa có kết quả xác nhận retention 14 ngày cho bốn log group trong phạm vi công việc được ghi nhận.
-- Bảng bên dưới vẫn để trống cho đến khi có kết quả kiểm tra thực tế.
+KẾT QUẢ NGÀY 23/12/2026
+- Sáu Lambda log groups được xác minh có retention 14 ngày.
 
-Mục tiêu
-- Cấu hình retention 14 ngày cho bốn log group Lambda.
+1. MỤC TIÊU
+- Kiểm tra thời hạn lưu CloudWatch Logs cho các Lambda log groups của EventQR.
 
-Phạm vi/người thực hiện
-- Phần việc cá nhân dự kiến: Phát.
+2. MÔI TRƯỜNG VÀ PHẠM VI
+- Người thực hiện: Vạn Thành Phát, MSSV 24110044.
+- AWS Academy Learner Lab; Account ID: `851725565467`; Region: `us-east-1`.
+- Dịch vụ: Amazon CloudWatch Logs.
 
-Log groups và kết quả thực tế
-| Log group | Retention trước | Retention sau | Kết quả |
-|---|---|---|---|
-| /aws/lambda/eventqr-register | | | |
-| /aws/lambda/eventqr-generate-qr | | | |
-| /aws/lambda/eventqr-checkin | | | |
-| /aws/lambda/eventqr-stats | | | |
+3. CÁC BƯỚC ĐÃ ĐƯỢC GHI NHẬN
+1. Truy vấn log groups có tên bắt đầu bằng `/aws/lambda/eventqr-`.
+2. Đối chiếu `retentionInDays` của sáu Lambda log groups.
 
-Các bước/lệnh đã thực hiện
+4. LỆNH ĐÃ CHẠY
+- Ảnh evidence hiển thị lệnh xác minh:
 
+    aws logs describe-log-groups \
+      --log-group-name-prefix "/aws/lambda/eventqr-" \
+      --query 'logGroups[].{Name:logGroupName,Retention:retentionInDays}' \
+      --output table
 
-Evidence
-- Đường dẫn:
+- Lệnh cấu hình retention không được ghi nguyên văn; không tự bổ sung lệnh cấu hình.
 
-Ghi chú
+5. KẾT QUẢ KIỂM TRA
+| Log group | Retention | Trạng thái |
+|---|---:|---|
+| `/aws/lambda/eventqr-register` | 14 ngày | Đã xác minh |
+| `/aws/lambda/eventqr-generate-qr` | 14 ngày | Đã xác minh |
+| `/aws/lambda/eventqr-checkin` | 14 ngày | Đã xác minh |
+| `/aws/lambda/eventqr-stats` | 14 ngày | Đã xác minh |
+| `/aws/lambda/eventqr-revoke` | 14 ngày | Đã xác minh |
+| `/aws/lambda/eventqr-hello-fn` | 14 ngày | Đã xác minh |
+
+6. ẢNH MINH CHỨNG
+- `evidence/week3/05-log-retention/W3-09a-log-retention-14-days.jpg`
+
+7. GHI CHÚ KỸ THUẬT
+- Evidence xác nhận retention sau cấu hình là 14 ngày cho sáu log groups.
+- Giá trị retention trước khi cấu hình không được ghi nhận.
+
+8. KẾT LUẬN
+- Sáu Lambda log groups được xác minh có retention 14 ngày.

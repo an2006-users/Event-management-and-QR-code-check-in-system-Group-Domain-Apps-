@@ -1,33 +1,42 @@
-EVENTQR WEEK 3 - GITHUB PAGES VÀ MOBILE CHECK-IN
+EVENTQR WEEK 3 - GITHUB PAGES CHECK-IN
 
-Trạng thái ngày 21/12/2026
-- Không có kết quả kiểm tra GitHub Pages hoặc giao diện check-in trên điện thoại trong phạm vi công việc được ghi nhận.
-- Các trường môi trường và kết quả bên dưới vẫn là khung kế hoạch.
+KẾT QUẢ NGÀY 24/12/2026
+- Giao diện GitHub Pages ghi nhận check-in thành công HTTP 200 và lần quét lại ticket HTTP 409.
 
-Mục tiêu
-- Phối hợp kiểm tra GitHub Pages và giao diện check-in trên điện thoại.
+1. MỤC TIÊU
+- Kiểm tra luồng check-in qua giao diện GitHub Pages trên điện thoại.
+- Kiểm tra phản hồi của giao diện khi gửi lại ticket đã check-in.
 
-Phân công
-- Phát: phối hợp kiểm thử, ghi môi trường và kết quả trực tiếp quan sát.
-- Ân: ghi riêng phần triển khai/giao diện thực tế; không quy thành công việc cá nhân của Phát.
+2. MÔI TRƯỜNG VÀ PHẠM VI
+- Người thực hiện: Vạn Thành Phát, MSSV 24110044.
+- AWS Academy Learner Lab; Account ID: `851725565467`; Region: `us-east-1`.
+- API: `eventqr-api`, ID `b0y8may98a`.
+- Ngày thực hiện: 24/12/2026 theo Worklog.
+- Em ghi nhận đã kiểm tra giao diện bằng điện thoại.
 
-Môi trường kiểm tra
-- GitHub Pages URL:
-- Thiết bị:
-- OS/browser:
-- Ngày/giờ:
+3. CÁC BƯỚC ĐÃ ĐƯỢC GHI NHẬN
+1. Thực hiện check-in một QR hợp lệ từ giao diện.
+2. Gửi lại QR đã check-in để kiểm tra xử lý quét trùng.
 
-Luồng đã thực hiện
+4. LỆNH/THAO TÁC
+- Các thao tác được thực hiện qua giao diện GitHub Pages.
+- Nguyên văn lệnh HTTP và URL của trang không được lưu trong ghi chú; không tự dựng lại.
 
+5. KẾT QUẢ KIỂM TRA
+| Trường hợp | Kết quả |
+|---|---|
+| Check-in QR hợp lệ | HTTP 200 |
+| Quét lại ticket đã check-in | HTTP 409, `ALREADY_CHECKED_IN` |
 
-Kết quả
-- Giao diện:
-- Kết nối API:
-- Check-in:
-- HTTP status/lỗi:
+6. ẢNH MINH CHỨNG
+- Check-in thành công: `evidence/week3/08-github-pages/W3-09-trang-checkin-ok.jpg`
+- Quét lại bị từ chối: `evidence/week3/08-github-pages/W3-10-trang-checkin-409.jpg`
 
-Evidence
-- Đường dẫn:
-
-An toàn
+7. GHI CHÚ KỸ THUẬT
+- Đây là lần quét lại, không phải bằng chứng của hai request đồng thời.
+- Ảnh xác nhận response và trạng thái giao diện; ảnh không ghi mẫu thiết bị, OS hoặc browser. Ngày kiểm tra được ghi theo Worklog, không suy ra từ ảnh.
+- Source giao diện GitHub Pages không có trong workspace để rà soát tại chỗ.
 - Không lưu ảnh QR, token hoặc URL ký có thể sử dụng được nếu không cần thiết.
+
+8. KẾT LUẬN
+- Giao diện ghi nhận HTTP 200 cho check-in hợp lệ và HTTP 409 khi quét lại ticket đã sử dụng.

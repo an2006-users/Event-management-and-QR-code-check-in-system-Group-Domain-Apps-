@@ -1,28 +1,49 @@
 EVENTQR WEEK 3 - TÍCH HỢP THU HỒI VÉ
 
-Trạng thái ngày 21/12/2026
-- Không có kết quả tích hợp hoặc kiểm thử revoke trong phạm vi công việc được ghi nhận.
-- Deploy script đã rà soát không liệt kê route POST /tickets/{id}/revoke; các trường bên dưới vẫn là khung kế hoạch.
+KẾT QUẢ NGÀY 23/12/2026
+- Đã kiểm tra API revoke cho ticket hợp lệ và không tồn tại, đồng thời thử check-in ticket đã thu hồi.
 
-Mục tiêu
-- Phối hợp tích hợp và kiểm tra endpoint POST /tickets/{id}/revoke.
+1. MỤC TIÊU
+- Kiểm tra route thu hồi vé và lưu trạng thái thu hồi.
+- Xác minh check-in ticket đã thu hồi bị từ chối.
 
-Phân công
-- Phát: phối hợp tích hợp/kiểm thử; ghi rõ phần việc thực hiện trực tiếp.
-- Ân: ghi riêng phần triển khai hoặc đóng góp thực tế; không quy thành công việc cá nhân của Phát.
+2. MÔI TRƯỜNG VÀ PHẠM VI
+- Người thực hiện: Vạn Thành Phát, MSSV 24110044.
+- AWS Academy Learner Lab; Account ID: `851725565467`; Region: `us-east-1`.
+- API: `eventqr-api`, ID `b0y8may98a`.
+- Lambda: `eventqr-revoke`.
+- Route: `POST /tickets/{id}/revoke`.
+- DynamoDB tables: `eventqr-tickets`, `eventqr-blocklist`.
 
-Thiết kế và cấu hình thực tế
-- API route:
-- Lambda/integration:
-- Authorization:
-- Trạng thái ticket:
+3. CÁC BƯỚC ĐÃ ĐƯỢC GHI NHẬN
+1. Gửi request revoke với ticket không tồn tại.
+2. Gửi request revoke với ticket hợp lệ.
+3. Kiểm tra trạng thái ticket và blocklist trong DynamoDB.
+4. Thử check-in ticket đã thu hồi qua `POST /checkin`.
 
-Kịch bản kiểm thử và kết quả
-- Request:
-- HTTP status/response:
-- Kiểm tra check-in sau revoke:
+4. LỆNH/REQUEST ĐÃ CHẠY
+- Các request được gửi tới `POST /tickets/{id}/revoke` và `POST /checkin`.
+- Nguyên văn lệnh `curl` và request body không được lưu trong ghi chú; không tự dựng lại.
 
-Evidence
-- Đường dẫn:
+5. KẾT QUẢ KIỂM TRA
+| Trường hợp | Kết quả |
+|---|---|
+| Revoke ticket không tồn tại | HTTP 404 |
+| Revoke ticket hợp lệ | HTTP 200; kết quả `REVOKED` |
+| Check-in ticket đã revoke | HTTP 403; kết quả `REVOKED` |
+| DynamoDB `eventqr-tickets` | Ticket được ghi trạng thái `REVOKED` |
+| DynamoDB `eventqr-blocklist` | Thông tin thu hồi được ghi nhận |
 
-Ghi chú
+6. ẢNH MINH CHỨNG
+- Route và Lambda: `evidence/week3/06-revoke-ticket/W3-10a-revoke-route.jpg`
+- Ticket không tồn tại: `evidence/week3/06-revoke-ticket/W3-10b-revoke-not-found.jpg`
+- Check-in bị từ chối: `evidence/week3/06-revoke-ticket/W3-10c-revoke-checkin-denied.jpg`
+- Trạng thái ticket: `evidence/week3/06-revoke-ticket/W3-10d-revoke-ticket-dynamodb.jpg`
+- Blocklist: `evidence/week3/06-revoke-ticket/W3-10e-revoke-blocklist.jpg`
+
+7. GHI CHÚ KỸ THUẬT
+- Hai cập nhật vào `eventqr-tickets` và `eventqr-blocklist` không được khẳng định là một transaction nguyên tử.
+- Source Lambda `eventqr-revoke` không có trong workspace; kết quả được đối chiếu bằng evidence và ghi nhận kiểm thử.
+
+8. KẾT LUẬN
+- Các trường hợp revoke đã nêu được kiểm tra; check-in ticket đã thu hồi bị từ chối HTTP 403.
