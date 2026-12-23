@@ -62,6 +62,14 @@ deploy_fn eventqr-generate-qr generate_qr 30 256
 deploy_fn eventqr-checkin     checkin     10 256
 deploy_fn eventqr-stats       stats       10 256
 deploy_fn eventqr-revoke     revoke      10 256
+deploy_fn eventqr-rotate-key rotate_key  30 256
+
+# Cho phep Secrets Manager goi ham xoay khoa 
+if ! aws lambda get-policy --function-name eventqr-rotate-key 2>/dev/null | grep -q secretsmanager-invoke; then
+  aws lambda add-permission --function-name eventqr-rotate-key --statement-id secretsmanager-invoke \
+    --action lambda:InvokeFunction --principal secretsmanager.amazonaws.com --source-account "$ACCOUNT" >/dev/null
+  echo "Da cap quyen cho Secrets Manager goi eventqr-rotate-key"
+fi
 
 # ---------- 2. HTTP API ----------
 API_ID=$(aws apigatewayv2 get-apis --query "Items[?Name=='${API_NAME}'].ApiId | [0]" --output text)
