@@ -9,6 +9,13 @@
 | 3 | 23/12/2026 | Vạn Thành Phát | Cấu hình CloudWatch Dashboard, log retention 14 ngày cho sáu Lambda log groups và kiểm thử chức năng thu hồi vé. | Tạo dashboard `EventQR-Week3`; xác minh retention 14 ngày cho sáu Lambda log groups; kiểm thử `POST /tickets/{id}/revoke` và xác minh kết quả trong DynamoDB. | 2 giờ 30 phút | Hoàn thành |
 | 4 | 23/12/2026 | Vạn Thành Phát | Kiểm tra và xoay khóa HMAC; xác minh khóa cũ và khóa mới sau rotation. | Ghi nhận `v1` ở `AWSPREVIOUS`, `v2` ở `AWSCURRENT`; theo kết quả kiểm thử được cung cấp, vé dùng `kid=v1` và `kid=v2` đều check-in thành công. | 1 giờ 30 phút | Hoàn thành |
 | 5 | 24/12/2026 | Vạn Thành Phát | Kiểm tra GitHub Pages trên điện thoại, hoàn thiện Threat Model, chạy smoke test và xác minh inventory AWS cuối kỳ. | Giao diện ghi nhận HTTP 200 và HTTP 409; tổng kết smoke test được cung cấp là 18 PASS, 0 FAIL; hoàn thiện `docs/week3/threat-model.md`; evidence cuối kỳ ghi nhận 6 Lambda, 8 alarms và Dashboard. | 3 giờ | Hoàn thành |
+| 6 | 25/12/2026 | Vạn Thành Phát | Rà soát source code, tài liệu và minh chứng Week 3. | Kiểm tra, chỉnh sửa và cập nhật dự án lên GitHub. | 1 giờ | Hoàn thành |
+
+### 4. Tổng thời gian cá nhân
+
+| Thành viên | Tổng thời gian |
+|---|---:|
+| Vạn Thành Phát | **10 giờ 45 phút** |
 
 ## 2. Sử dụng công cụ AI hỗ trợ thực hiện dự án
 
@@ -61,4 +68,4 @@ ChatGPT chỉ được sử dụng như công cụ hướng dẫn tham khảo v�
 
 | Thành viên | Tổng thời gian |
 |---|---:|
-| Vạn Thành Phát | **9 giờ 45 phút** |
+| Vạn Thành Phát | **10 giờ 45 phút** |
