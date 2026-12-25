@@ -11,12 +11,6 @@
 | 5 | 24/12/2026 | Vạn Thành Phát | Kiểm tra GitHub Pages trên điện thoại, hoàn thiện Threat Model, chạy smoke test và xác minh inventory AWS cuối kỳ. | Giao diện ghi nhận HTTP 200 và HTTP 409; tổng kết smoke test được cung cấp là 18 PASS, 0 FAIL; hoàn thiện `docs/week3/threat-model.md`; evidence cuối kỳ ghi nhận 6 Lambda, 8 alarms và Dashboard. | 3 giờ | Hoàn thành |
 | 6 | 25/12/2026 | Vạn Thành Phát | Rà soát source code, tài liệu và minh chứng Week 3. | Kiểm tra, chỉnh sửa và cập nhật dự án lên GitHub. | 1 giờ | Hoàn thành |
 
-### 4. Tổng thời gian cá nhân
-
-| Thành viên | Tổng thời gian |
-|---|---:|
-| Vạn Thành Phát | **10 giờ 45 phút** |
-
 ## 2. Sử dụng công cụ AI hỗ trợ thực hiện dự án
 
 **Công cụ AI sử dụng:** ChatGPT.
