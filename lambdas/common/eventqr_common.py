@@ -12,6 +12,7 @@ EVENTS_TABLE = os.environ.get("EVENTS_TABLE", "eventqr-events")
 TICKETS_TABLE = os.environ.get("TICKETS_TABLE", "eventqr-tickets")
 BLOCKLIST_TABLE = os.environ.get("BLOCKLIST_TABLE", "eventqr-blocklist")
 SECRET_ID = os.environ.get("SECRET_ID", "eventqr/hmac-key")
+ADMIN_SECRET_ID = os.environ.get("ADMIN_SECRET_ID", "eventqr/admin-key")
 
 _ddb = boto3.resource("dynamodb", region_name=REGION)
 _sm = boto3.client("secretsmanager", region_name=REGION)
@@ -91,3 +92,23 @@ def parse_body(event):
 def api_base(event):
     """URL goc cua HTTP API (stage $default) lay tu chinh request."""
     return "https://" + event["requestContext"]["domainName"]
+
+# Xac thuc thao tac quan tri
+# Khoa quan tri luu trong Secrets Manager (eventqr/admin-key), khong nam trong code hay bien moi truong.
+# Ban to chuc gui khoa qua header x-admin-key; sai hoac thieu khoa thi tra 401.
+_ADMIN = {"key": None, "at": 0}
+
+def _admin_key():
+    if not _ADMIN["key"] or time.time() - _ADMIN["at"] > _KEY_TTL:
+        _ADMIN["key"] = _sm.get_secret_value(SecretId=ADMIN_SECRET_ID)["SecretString"].strip()
+        _ADMIN["at"] = time.time()
+    return _ADMIN["key"]
+
+def admin_denied(event):
+    """Tra ve response 401 neu request khong co khoa quan tri dung, None neu hop le."""
+    headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    given = (headers.get("x-admin-key") or "").strip()
+    if not given or not hmac.compare_digest(given.encode(), _admin_key().encode()):
+        print("Tu choi thao tac quan tri:", event.get("routeKey"), "co gui khoa" if given else "khong gui khoa")
+        return resp(401, {"error": "Can khoa quan tri hop le (header x-admin-key)", "code": "ADMIN_KEY_REQUIRED"})
+    return None
