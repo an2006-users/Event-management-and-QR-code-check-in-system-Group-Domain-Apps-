@@ -7,7 +7,7 @@
 | 1 | 21/12/2026 | Vạn Thành Phát | Triển khai EventQR trên AWS Academy Learner Lab, kiểm thử các chức năng chính, rà soát bảo mật HMAC và hoàn thiện tài liệu, minh chứng Week 3. | Triển khai và kiểm thử thành công các chức năng chính của hệ thống; hoàn thành rà soát, cập nhật tài liệu và minh chứng Week 3. | 1 giờ 15 phút | Hoàn thành |
 | 2 | 22/12/2026 | Vạn Thành Phát | Xây dựng script kiểm tra, triển khai 8 CloudWatch Alarms theo dõi Errors và Throttles, kiểm thử SNS notification. | Tạo và xác minh 8 CloudWatch Alarms cho bốn Lambda; xác nhận email cảnh báo SNS qua bài kiểm thử có kiểm soát bằng mô phỏng trạng thái alarm và đưa alarm kiểm thử trở lại trạng thái OK. | 1 giờ 30 phút | Hoàn thành |
 | 3 | 23/12/2026 | Vạn Thành Phát | Cấu hình CloudWatch Dashboard, log retention 14 ngày cho sáu Lambda log groups và kiểm thử chức năng thu hồi vé. | Tạo dashboard `EventQR-Week3`; xác minh retention 14 ngày cho sáu Lambda log groups; kiểm thử `POST /tickets/{id}/revoke` và xác minh kết quả trong DynamoDB. | 2 giờ 30 phút | Hoàn thành |
-| 4 | 23/12/2026 | Vạn Thành Phát | Kiểm tra và xoay khóa HMAC; xác minh khóa cũ và khóa mới sau rotation. | Ghi nhận `v1` ở `AWSPREVIOUS`, `v2` ở `AWSCURRENT`; theo kết quả kiểm thử được cung cấp, vé dùng `kid=v1` và `kid=v2` đều check-in thành công. | 1 giờ 30 phút | Hoàn thành |
+| 4 | 23/12/2026 | Vạn Thành Phát | Kiểm tra và xoay khóa HMAC; xác minh khóa cũ và khóa mới sau rotation. | Xác minh v1 ở AWSPREVIOUS, v2 ở AWSCURRENT; hai vé tk1c3c2e3ab19c42a6 (kid=v1) và tka158f9d67778478c (kid=v2) đều check-in thành công, HTTP 200. | 1 giờ 30 phút | Hoàn thành |
 | 5 | 24/12/2026 | Vạn Thành Phát | Kiểm tra GitHub Pages trên điện thoại, hoàn thiện Threat Model, chạy smoke test và xác minh inventory AWS cuối kỳ. | Giao diện ghi nhận HTTP 200 và HTTP 409; tổng kết smoke test được cung cấp là 18 PASS, 0 FAIL; hoàn thiện `docs/week3/threat-model.md`; evidence cuối kỳ ghi nhận 6 Lambda, 8 alarms và Dashboard. | 3 giờ | Hoàn thành |
 | 6 | 25/12/2026 | Vạn Thành Phát | Rà soát source code, tài liệu và minh chứng Week 3. | Kiểm tra, chỉnh sửa và cập nhật dự án lên GitHub. | 1 giờ | Hoàn thành |
 
@@ -31,7 +31,7 @@ ChatGPT chỉ được sử dụng như công cụ hướng dẫn tham khảo v�
 
 - Trực tiếp thao tác trên AWS Academy Learner Lab để cấu hình và kiểm tra CloudWatch Alarms, Dashboard và retention của các Lambda log groups.
 - Trực tiếp kiểm thử luồng SNS notification bằng cách mô phỏng chuyển trạng thái alarm; thao tác này không tạo lỗi Lambda thực tế.
-- Thực hiện kiểm tra HMAC rotation và đối chiếu version stages; theo kết quả kiểm thử được cung cấp, vé dùng khóa cũ và khóa mới đều check-in thành công.
+- Thực hiện kiểm tra HMAC rotation: xác minh v1 ở AWSPREVIOUS, v2 ở AWSCURRENT; kiểm tra hai vé tk1c3c2e3ab19c42a6 và tka158f9d67778478c, cả hai đều check-in thành công với HTTP 200.
 - Kiểm tra chức năng revoke, giao diện GitHub Pages và kết quả check-in; rà soát inventory AWS cuối kỳ.
 - Chạy smoke test, đối chiếu source code, notes và evidence; hoàn thiện Threat Model, báo cáo và Worklog Week 3.
 
@@ -43,7 +43,7 @@ ChatGPT chỉ được sử dụng như công cụ hướng dẫn tham khảo v�
 - Cấu hình và xác minh 8 CloudWatch Alarms theo dõi Errors và Throttles của bốn Lambda; kiểm tra email SNS notification. Chuyển trạng thái `OK → ALARM → OK` được mô phỏng bằng `set-alarm-state`, không phải do tạo lỗi Lambda thực tế.
 - Xác minh retention 14 ngày cho sáu Lambda log groups.
 - Kiểm thử `POST /tickets/{id}/revoke`: ticket hợp lệ được ghi nhận `REVOKED`, blocklist được cập nhật; kiểm tra ticket không tồn tại và thử check-in vé đã thu hồi. Hai cập nhật ticket và blocklist không được khẳng định là một transaction nguyên tử.
-- Xoay khóa HMAC với `v1` ở `AWSPREVIOUS` và `v2` ở `AWSCURRENT`; theo kết quả kiểm thử được cung cấp, vé dùng `kid=v1` và `kid=v2` đều check-in thành công.
+- Xoay khóa HMAC thành công, xác minh v1 ở AWSPREVIOUS và v2 ở AWSCURRENT; kiểm thử hai vé gồm tk1c3c2e3ab19c42a6 (kid=v1) và tka158f9d67778478c (kid=v2), đạt 2/2 trường hợp check-in thành công (HTTP 200).
 - Kiểm tra GitHub Pages trên điện thoại; evidence giao diện ghi nhận check-in thành công HTTP 200 và quét trùng HTTP 409.
 - Hoàn thiện Threat Model Week 3; tổng kết smoke test được cung cấp là 18 PASS, 0 FAIL.
 - Xác minh inventory cuối kỳ: 6/6 Lambda ở trạng thái `Active`, `LastUpdateStatus` là `Successful` trên Python 3.12; 8 alarms ở trạng thái `OK` và Dashboard `EventQR-Week3` tồn tại.
