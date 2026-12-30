@@ -11,6 +11,7 @@
   input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;font-size:15px}
   button{margin-top:14px;padding:10px 16px;border:0;border-radius:6px;background:#2563eb;color:#fff;font-size:15px;cursor:pointer}
   .box{border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-top:12px}
+    .hint{font-size:13px;color:#6b7280;margin-top:4px}
   pre{background:#f8fafc;padding:10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;font-size:13px}
   img{margin-top:10px;max-width:260px;border:1px solid #e5e7eb}
 </style>
@@ -23,6 +24,9 @@
 
 <h2>1. Tạo sự kiện (ban tổ chức)</h2>
 <div class="box">
+    <label for="adminKey">Khóa quản trị</label>
+  <input id="adminKey" type="password" autocomplete="off" placeholder="Chỉ ban tổ chức có khóa này">
+  <div class="hint">Khóa không được lưu lại trên trình duyệt; tải lại trang thì phải nhập lại.</div>
   <label for="evName">Tên sự kiện</label><input id="evName" value="Hội thảo Cloud Computing">
   <label for="evVenue">Địa điểm</label><input id="evVenue" value="Hội trường A, HCMUTE">
   <label for="evStart">Thời gian bắt đầu</label><input id="evStart" type="datetime-local">
@@ -49,19 +53,23 @@ $('api').addEventListener('change', () => store('eventqr_api', $('api').value.tr
 const now = new Date(Date.now() + 86400000); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
 $('evStart').value = now.toISOString().slice(0,16);
 
-async function call(path, body){
+async function call(path, body, extraHeaders){
   const base = $('api').value.trim().replace(/\/$/, '');
   if(!base) throw new Error('Chưa nhập địa chỉ API');
-  const r = await fetch(base + path, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+  const headers = Object.assign({'content-type':'application/json'}, extraHeaders || {});
+  const r = await fetch(base + path, {method:'POST', headers, body: JSON.stringify(body)});
   return {status: r.status, data: await r.json()};
 }
+  
 function tzOffset(){ const m = -new Date().getTimezoneOffset(), s = m >= 0 ? '+' : '-', a = Math.abs(m);
   return s + String(Math.floor(a/60)).padStart(2,'0') + ':' + String(a%60).padStart(2,'0'); }
 
 $('btnEvent').onclick = async () => {
   try{
+    const key = $('adminKey').value.trim();
+    if(!key) throw new Error('Nhập khóa quản trị để tạo sự kiện');
     const r = await call('/events', {name:$('evName').value, venue:$('evVenue').value,
-      startAt:$('evStart').value + ':00' + tzOffset(), capacity:Number($('evCap').value)});
+      startAt:$('evStart').value + ':00' + tzOffset(), capacity:Number($('evCap').value)}, {'x-admin-key': key});
     $('outEvent').textContent = 'HTTP ' + r.status + '\n' + JSON.stringify(r.data, null, 2);
     if(r.data.eventId) $('rgEvent').value = r.data.eventId;
   }catch(e){ $('outEvent').textContent = e.message; }
