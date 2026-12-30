@@ -1,0 +1,24 @@
+EVENTQR WEEK 4 - RÀ SOÁT VÀ DỌN DẸP TÀI NGUYÊN
+
+1. Ngày thực hiện và môi trường
+- Ngày:
+- Người thực hiện:
+- Region:
+
+2. Mục tiêu và phạm vi
+
+3. Kiểm kê tài nguyên và phụ thuộc
+
+4. Xác nhận trước thao tác
+- Dữ liệu cần giữ:
+- Tài nguyên cần cho demo:
+- Backup/PITR:
+- Phê duyệt:
+
+5. Lệnh/thao tác đã chạy
+
+6. Kết quả và xác minh sau thao tác
+
+7. Đường dẫn evidence
+
+8. Ghi chú an toàn

@@ -1,0 +1,24 @@
+EVENTQR WEEK 4 - KIỂM THỬ CHỨC NĂNG
+
+1. Ngày thực hiện và môi trường
+- Ngày:
+- Người thực hiện:
+- Region:
+
+2. Mục tiêu và phạm vi
+- Đăng ký:
+- Tạo QR:
+- Check-in:
+- Thống kê:
+- Thu hồi vé:
+- Trường hợp lỗi:
+
+3. Các bước thực hiện
+
+4. Lệnh/thao tác đã chạy
+
+5. Kết quả thực tế
+
+6. Đường dẫn evidence
+
+7. Ghi chú kỹ thuật

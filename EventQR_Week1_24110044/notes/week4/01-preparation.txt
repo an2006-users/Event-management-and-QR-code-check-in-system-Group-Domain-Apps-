@@ -1,0 +1,19 @@
+EVENTQR WEEK 4 - CHUẨN BỊ
+
+1. Ngày thực hiện và môi trường
+- Ngày:
+- Người thực hiện:
+- Tài khoản/phòng lab:
+- Region:
+
+2. Mục tiêu
+
+3. Các bước thực hiện
+
+4. Lệnh/thao tác đã chạy
+
+5. Kết quả thực tế
+
+6. Đường dẫn evidence
+
+7. Ghi chú kỹ thuật
