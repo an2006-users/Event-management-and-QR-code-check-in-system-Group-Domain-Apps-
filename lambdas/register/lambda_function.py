@@ -54,19 +54,34 @@ def register(body, event):
     if not ev:
         return resp(404, {"error": "Khong co su kien"})
 
-    # Giu cho: chi tang bo dem khi con cho (kiem tra ngay trong DynamoDB)
+    # Giu cho va chong trung email trong MOT giao dich DynamoDB:
+    # (1) ghi ban ghi REG#<eventId>#<email>, that bai neu email nay da dang ky su kien (T8)
+    # (2) tang bo dem, that bai neu het cho. Mot dieu kien sai thi ca hai deu khong ghi.
+    email = body["email"].strip().lower()
     try:
-       events_table.update_item(
-            Key={"eventId": ev["eventId"]},
-            UpdateExpression="ADD registeredCount :one",
-            ConditionExpression="registeredCount < #cap",
-            ExpressionAttributeNames={"#cap": "capacity"},  # capacity la tu khoa danh rieng cua DynamoDB
-            ExpressionAttributeValues={":one": 1},
-        )
+        events_table.meta.client.transact_write_items(TransactItems=[
+            {"Put": {
+                "TableName": events_table.name,
+                "Item": {"eventId": f"REG#{ev['eventId']}#{email}", "type": "registration",
+                         "createdAt": int(time.time())},
+                "ConditionExpression": "attribute_not_exists(eventId)",
+            }},
+            {"Update": {
+                "TableName": events_table.name,
+                "Key": {"eventId": ev["eventId"]},
+                "UpdateExpression": "ADD registeredCount :one",
+                "ConditionExpression": "registeredCount < #cap",
+                "ExpressionAttributeNames": {"#cap": "capacity"},  # capacity la tu khoa danh rieng cua DynamoDB
+                "ExpressionAttributeValues": {":one": 1},
+            }},
+        ])
     except ClientError as e:
-        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
-            return resp(409, {"error": "Su kien da het cho"})
-        raise
+        if e.response["Error"]["Code"] != "TransactionCanceledException":
+            raise
+        reasons = [r.get("Code") for r in e.response.get("CancellationReasons", [])]
+        if reasons and reasons[0] == "ConditionalCheckFailed":
+            return resp(409, {"error": "Email nay da dang ky su kien", "code": "EMAIL_ALREADY_REGISTERED"})
+        return resp(409, {"error": "Su kien da het cho"})
 
     ticket_id = "tk" + uuid.uuid4().hex[:16]
     # Vé hết hạn 24 giờ sau giờ bắt đầu sự kiện. Mục test 410 dùng đúng quy tắc này
@@ -74,7 +89,7 @@ def register(body, event):
     tickets_table.put_item(Item={
         "ticketId": ticket_id,
         "eventId": ev["eventId"],
-        "email": body["email"].strip().lower(),
+        "email": email,
         "fullName": body["fullName"].strip(),
         "status": "ISSUED",
         "issuedAt": int(time.time()),
