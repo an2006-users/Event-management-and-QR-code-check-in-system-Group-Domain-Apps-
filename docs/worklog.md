@@ -97,3 +97,17 @@ Mỗi sinh viên tối thiểu 8 giờ/tuần.
 | 23/12 | Bật GitHub Pages; tạo sự kiện, đăng ký vé trên trang register; quét QR trên trang checkin bằng camera sau điện thoại và webcam laptop: lần đầu hợp lệ (200), lần quét lại báo vé đã dùng (409) | 1.5 | API Gateway, Lambda, S3, GitHub Pages | [W3-11a](../evidence/week3/W3-11a-trang-dang-ky-tao-su-kien.png), [W3-11b](../evidence/week3/W3-11b-trang-dang-ky-ve-qr.png), [W3-12](../evidence/week3/W3-12-quet-qr-ok.png), [W3-13](../evidence/week3/W3-13-quet-qr-409.png), [W3-14](../evidence/week3/W3-14-dien-thoai-quet-ok.png), [W3-15](../evidence/week3/W3-15-dien-thoai-quet-409.png) | Camera quét liên tục nên kết quả 200 bị ghi đè bởi lần quét sau (409) → đăng ký vé mới, rút camera ra ngay khi thấy kết quả; lần đầu quét nhầm vé của script kiểm thử |
 | 24/12 | Viết threat model docs/threat-model.md: 6 tài sản cần bảo vệ, ranh giới tin cậy, 13 mối đe dọa (cách tấn công, biện pháp, minh chứng, rủi ro còn lại), tóm tắt mức rủi ro và phần giám sát bằng CloudWatch | 1.5 | Secrets Manager, S3, DynamoDB, API Gateway, CloudWatch | [threat-model.md](threat-model.md) | Đối chiếu từng biện pháp với ảnh bằng chứng tuần 2, tuần 3; phát hiện endpoint quản trị chưa xác thực (T7) và chưa giới hạn số vé theo email (T8) → ghi vào rủi ro còn lại, đưa vào kế hoạch tuần 4 |
 | 25/12 | Rà soát lại bài trước khi nộp, kiểm tra còn thiếu gì: bổ sung ảnh W3-05a còn thiếu. | 1.0 | – | [W3-05a](../evidence/week3/W3-05a-goi-ham-loi.png) | Link ảnh W3-05a trong worklog bị thiếu do quên upload → up bổ sung |
+
+## Tuần 4 (30/12/2026 – 1/1/2027)
+### Thời gian làm chung
+
+| Ngày | Hình thức | Nội dung | Kết quả | Số giờ |
+|---|---|---|---|---|
+| 30/12 | Làm chung (cả nhóm) | Lập kế hoạch tuần 4: Ân làm xác thực quản trị (T7), một email một vé (T8), diễn tập PITR; Phát làm load test 500 lượt, phân tích chi phí; cả hai làm kịch bản demo và báo cáo cuối; chạy kiểm thử trên tài khoản thứ hai| Kế hoạch tuần 4 | 2.0 |
+
+
+### Sinh viên: Trương Hưởng Ân – MSSV: 24110005
+| Date | Task performed | Hours | AWS services / resources | Evidence | Problems & how solved |
+|---|---|---|---|---|---|
+| 30/12 | T7: thêm khóa quản trị lưu trong Secrets Manager (eventqr/admin-key); tạo sự kiện, thu hồi vé, xem thống kê thiếu hoặc sai khóa trả 401; trang đăng ký thêm ô nhập khóa; smoke test thêm 3 ca, chạy 21 PASS | 1.0 | Secrets Manager, Lambda, API Gateway | [W4-01](../evidence/week4/W4-01-smoke-test-t7.png) |CORS cũ chỉ cho phép header content-type, trang đăng ký sẽ không gửi được x-admin-key → cập nhật CORS trong script deploy cho cả API đã có |
+| 30/12 | T8: mỗi email một vé cho mỗi sự kiện, dùng giao dịch DynamoDB vừa chống trùng email vừa giữ chỗ; đăng ký lại trả 409; smoke test thêm 2 ca, chạy 23 PASS; rotation test 4 PASS | 1.0 | DynamoDB, Lambda, Secrets Manager | [W4-02](../evidence/week4/W4-02-smoke-test-t8.png), [W4-03](../evidence/week4/W4-03-rotation-test.png) | Script kiểm thử cũ dùng chung một email cho nhiều vé → đổi thành mỗi vé một email riêng |
