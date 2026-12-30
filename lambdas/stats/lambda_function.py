@@ -1,6 +1,6 @@
 """Lambda stats: GET /stats?eventId=..."""
 from boto3.dynamodb.conditions import Attr, Key
-from eventqr_common import events_table, resp, tickets_table
+from eventqr_common import admin_denied, events_table, resp, tickets_table
 
 
 def count_tickets(event_id, status=None):
@@ -18,6 +18,10 @@ def count_tickets(event_id, status=None):
 
 
 def lambda_handler(event, context):
+    # Thong ke chi danh cho ban to chuc
+    denied = admin_denied(event)
+    if denied:
+        return denied
     event_id = (event.get("queryStringParameters") or {}).get("eventId")
     if not event_id:
         return resp(400, {"error": "Thieu eventId"})
