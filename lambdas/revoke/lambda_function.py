@@ -4,12 +4,16 @@
 
 import time
 from botocore.exceptions import ClientError
-from eventqr_common import blocklist_table, parse_body, resp, tickets_table
+from eventqr_common import admin_denied, blocklist_table, parse_body, resp, tickets_table
 
 BLOCKLIST_KEEP_AFTER_EXPIRY = 24 * 3600  # giu ban ghi Blocklist them 1 ngay sau khi ve het han
 
 
 def lambda_handler(event, context):
+     # Thu hoi ve chi danh cho ban to chuc
+    denied = admin_denied(event)
+    if denied:
+        return denied
     ticket_id = (event.get("pathParameters") or {}).get("id", "")
     body = parse_body(event) or {}
     reason = (body.get("reason") or "khong ghi ly do").strip()[:200]
