@@ -3,23 +3,29 @@
 # Chay trong CloudShell, tu thu muc goc cua repo, sau khi da chay infra/week2_deploy.sh:
 #   bash tests/smoke_test.sh
 # Ket qua: in PASS/FAIL tung ca, tong ket o cuoi; exit 0 neu tat ca PASS, 1 neu co ca FAIL.
+# Tuan 4: POST /events, revoke, stats can khoa quan tri (header x-admin-key). Script tu doc khoa
+# tu Secrets Manager (eventqr/admin-key) va KHONG in khoa ra man hinh.
 set -uo pipefail
 export AWS_PAGER="" AWS_DEFAULT_REGION=us-east-1
 
 API="${API:-$(cat .api_url 2>/dev/null || true)}"
 [ -n "$API" ] || { echo "Khong tim thay dia chi API (file .api_url). Hay chay infra/week2_deploy.sh truoc."; exit 2; }
+ADMIN="${ADMIN_KEY:-$(aws secretsmanager get-secret-value --secret-id eventqr/admin-key --query SecretString --output text 2>/dev/null || true)}"
+[ -n "$ADMIN" ] || { echo "Khong doc duoc khoa quan tri eventqr/admin-key. Hay chay infra/week2_deploy.sh truoc."; exit 2; }
 
 PASS=0; FAIL=0; RESULTS=()
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 
-# call METHOD PATH [BODY] -> ghi body vao $TMP/body, tra ve HTTP code
-call() {
-  if [ -n "${3:-}" ]; then
-    curl -s -o "$TMP/body" -w '%{http_code}' -X "$1" "$API$2" -H 'content-type: application/json' -d "$3"
-  else
-    curl -s -o "$TMP/body" -w '%{http_code}' -X "$1" "$API$2"
-  fi
+# call_as KHOA METHOD PATH [BODY] -> ghi body vao $TMP/body, tra ve HTTP code (KHOA rong = khong gui header)
+call_as() {
+  local key="$1"; shift
+  local args=(-s -o "$TMP/body" -w '%{http_code}' -X "$1" "$API$2")
+  [ -n "$key" ] && args+=(-H "x-admin-key: $key")
+  [ -n "${3:-}" ] && args+=(-H 'content-type: application/json' -d "$3")
+  curl "${args[@]}"
 }
+# call METHOD PATH [BODY] -> goi voi khoa quan tri dung
+call() { call_as "$ADMIN" "$@"; }
 field() { python3 -c "import sys,json;print(json.load(open('$TMP/body')).get('$1',''))" 2>/dev/null; }
 check() {  # check "Ten ca" ma_mong_doi ma_thuc_te
   if [ "$2" = "$3" ]; then PASS=$((PASS+1)); RESULTS+=("PASS  $1 (HTTP $3)")
@@ -40,8 +46,9 @@ new_event() {  # new_event ten startAt capacity -> in eventId
   call POST /events "{\"name\":\"$1\",\"venue\":\"Smoke test\",\"startAt\":\"$2\",\"capacity\":$3}" >/dev/null
   field eventId
 }
+email() { echo "smoke-$RANDOM$RANDOM@test.local"; }  # moi ve mot email rieng
 register() {  # register eventId ten -> in ticketId
-  call POST /register "{\"eventId\":\"$1\",\"fullName\":\"$2\",\"email\":\"smoke@test.local\"}" >/dev/null
+  call POST /register "{\"eventId\":\"$1\",\"fullName\":\"$2\",\"email\":\"$(email)\"}" >/dev/null
   field ticketId
 }
 
@@ -57,7 +64,7 @@ EV=$(field eventId); check "Tao su kien" 201 "$code"
 code=$(call POST /events '{"name":"Thieu truong"}'); check "Tao su kien thieu truong" 400 "$code"
 
 # 3. Dang ky ve
-code=$(call POST /register "{\"eventId\":\"$EV\",\"fullName\":\"Smoke Test\",\"email\":\"smoke@test.local\"}")
+code=$(call POST /register "{\"eventId\":\"$EV\",\"fullName\":\"Smoke Test\",\"email\":\"$(email)\"}")
 TK=$(field ticketId); check "Dang ky ve" 201 "$code"
 
 # 4. Dang ky vao su kien khong ton tai
@@ -82,7 +89,7 @@ code=$(call POST /checkin '{"qrPayload":"khong-phai-ma-qr"}'); check "QR sai din
 OLD=$(new_event "Smoke het han" "$PAST" 10); TK2=$(register "$OLD" "Het Han"); QR2=$(qr_of "$TK2")
 code=$(call POST /checkin "{\"qrPayload\":\"$QR2\"}"); check "Ve het han" 410 "$code"
 
-# 11. Ve bi thu hoi (ghi truc tiep vao Blocklist; tuan 3 thay bang POST /tickets/{id}/revoke)
+# 11. Ve bi thu hoi (ghi truc tiep vao Blocklist)
 TK3=$(register "$EV" "Thu Hoi"); QR3=$(qr_of "$TK3"); NOW=$(date +%s)
 aws dynamodb put-item --table-name eventqr-blocklist --item \
   "{\"ticketId\":{\"S\":\"$TK3\"},\"reason\":{\"S\":\"smoke test\"},\"revokedAt\":{\"N\":\"$NOW\"},\"expiresAt\":{\"N\":\"$((NOW + 86400))\"}}" >/dev/null
@@ -90,7 +97,7 @@ code=$(call POST /checkin "{\"qrPayload\":\"$QR3\"}"); check "Ve bi thu hoi" 403
 
 # 12. Su kien het cho
 SMALL=$(new_event "Smoke het cho" "$FUTURE" 1); register "$SMALL" "Nguoi 1" >/dev/null
-code=$(call POST /register "{\"eventId\":\"$SMALL\",\"fullName\":\"Nguoi 2\",\"email\":\"smoke@test.local\"}")
+code=$(call POST /register "{\"eventId\":\"$SMALL\",\"fullName\":\"Nguoi 2\",\"email\":\"$(email)\"}")
 check "Su kien het cho" 409 "$code"
 
 # 13. Hai cong quet cung luc: dung 1 lan 200 va 1 lan 409
@@ -117,6 +124,14 @@ print("ok" if d.get("registered")==4 and d.get("checkedIn")==2 and c.get("regist
 PY
 )
 check "Thong ke (registered 4, checkedIn 2, khop bo dem)" "200 ok" "$code $ok"
+
+# 19-21. Thao tac quan tri khong co khoa hoac sai khoa bi tu choi (tuan 4, T7)
+code=$(call_as "" POST /events "{\"name\":\"Khong khoa\",\"venue\":\"X\",\"startAt\":\"$FUTURE\",\"capacity\":5}")
+check "Tao su kien khong co khoa quan tri" 401 "$code"
+TK6=$(register "$EV" "Thu Khoa Sai")
+code=$(call_as "khoa-sai" POST "/tickets/$TK6/revoke" '{"reason":"ke tan cong"}')
+check "Thu hoi ve voi khoa sai" 401 "$code"
+code=$(call_as "" GET "/stats?eventId=$EV"); check "Xem thong ke khong co khoa quan tri" 401 "$code"
 
 echo
 echo "== Tong ket: $PASS PASS, $FAIL FAIL tren $((PASS+FAIL)) ca =="
