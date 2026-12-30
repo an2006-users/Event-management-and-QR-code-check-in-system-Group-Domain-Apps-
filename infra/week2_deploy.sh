@@ -16,6 +16,7 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 ROLE_ARN="arn:aws:iam::${ACCOUNT}:role/LabRole"
 TOPIC_ARN=$(aws sns list-topics --query "Topics[?ends_with(TopicArn, ':eventqr-ticket-notify')].TopicArn | [0]" --output text)
 SECRET_ID="eventqr/hmac-key"
+ADMIN_SECRET_ID="eventqr/admin-key"
 API_NAME="eventqr-api"
 TAGS="Project=EventQR,Owner=${OWNER},Environment=dev"
 BUILD=$(mktemp -d)
@@ -25,7 +26,16 @@ echo "Tai khoan: $ACCOUNT | Bucket: $BUCKET | Topic: $TOPIC_ARN"
 aws s3api head-bucket --bucket "$BUCKET" || { echo "Khong tim thay bucket $BUCKET"; exit 1; }
 aws secretsmanager describe-secret --secret-id "$SECRET_ID" --query Name --output text
 
-ENV_VARS="Variables={EVENTS_TABLE=eventqr-events,TICKETS_TABLE=eventqr-tickets,BLOCKLIST_TABLE=eventqr-blocklist,SECRET_ID=${SECRET_ID},QR_BUCKET=${BUCKET},TOPIC_ARN=${TOPIC_ARN},GENERATE_QR_FN=eventqr-generate-qr}"
+# Khoa quan tri (tuan 4): tao mot lan, gia tri ngau nhien, khong in ra man hinh
+if ! aws secretsmanager describe-secret --secret-id "$ADMIN_SECRET_ID" >/dev/null 2>&1; then
+  aws secretsmanager create-secret --name "$ADMIN_SECRET_ID" \
+    --description "Khoa quan tri EventQR cho POST /events, revoke, stats" \
+    --secret-string "$(python3 -c 'import secrets;print(secrets.token_hex(24))')" \
+    --tags "Key=Project,Value=EventQR" "Key=Owner,Value=${OWNER}" "Key=Environment,Value=dev" >/dev/null
+  echo "Da tao secret $ADMIN_SECRET_ID"
+fi
+
+ENV_VARS="Variables={EVENTS_TABLE=eventqr-events,TICKETS_TABLE=eventqr-tickets,BLOCKLIST_TABLE=eventqr-blocklist,SECRET_ID=${SECRET_ID},ADMIN_SECRET_ID=${ADMIN_SECRET_ID},QR_BUCKET=${BUCKET},TOPIC_ARN=${TOPIC_ARN},GENERATE_QR_FN=eventqr-generate-qr}"
 
 # ---------- 1. Dong goi va deploy Lambda ----------
 package() {   # $1 = thu muc ma nguon (register, checkin, ...)
@@ -72,13 +82,16 @@ if ! aws lambda get-policy --function-name eventqr-rotate-key 2>/dev/null | grep
 fi
 
 # ---------- 2. HTTP API ----------
+CORS='{"AllowOrigins":["*"],"AllowMethods":["GET","POST","OPTIONS"],"AllowHeaders":["content-type","x-admin-key"]}'
 API_ID=$(aws apigatewayv2 get-apis --query "Items[?Name=='${API_NAME}'].ApiId | [0]" --output text)
 if [ "$API_ID" = "None" ]; then
   API_ID=$(aws apigatewayv2 create-api --name "$API_NAME" --protocol-type HTTP \
-    --cors-configuration '{"AllowOrigins":["*"],"AllowMethods":["GET","POST","OPTIONS"],"AllowHeaders":["content-type"]}' \
-    --tags "$TAGS" --query ApiId --output text)
+    --cors-configuration "$CORS" --tags "$TAGS" --query ApiId --output text)
   aws apigatewayv2 create-stage --api-id "$API_ID" --stage-name '$default' --auto-deploy >/dev/null
   echo "Da tao API $API_ID"
+else
+  # Cho phep trinh duyet gui header x-admin-key (trang dang ky tao su kien)
+  aws apigatewayv2 update-api --api-id "$API_ID" --cors-configuration "$CORS" >/dev/null
 fi
 
 integration_for() {  # $1 = ten ham -> in ra IntegrationId (tao neu chua co)
