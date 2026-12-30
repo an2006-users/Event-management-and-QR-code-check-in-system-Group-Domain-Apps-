@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import boto3
 from botocore.exceptions import ClientError
 
-from eventqr_common import api_base, events_table, parse_body, resp, tickets_table
+from eventqr_common import admin_denied, api_base, events_table, parse_body, resp, tickets_table
 
 GENERATE_QR_FN = os.environ.get("GENERATE_QR_FN", "eventqr-generate-qr")
 TICKET_VALID_AFTER_START = 24 * 3600  # ve het han 24 gio sau gio bat dau su kien
@@ -94,10 +94,15 @@ def register(body, event):
 
 
 def lambda_handler(event, context):
+    route = event.get("routeKey", "")
+    # Tao su kien la thao tac cua ban to chuc: kiem tra khoa quan tri truoc khi doc body
+    if route == "POST /events":
+        denied = admin_denied(event)
+        if denied:
+            return denied
     body = parse_body(event)
     if body is None:
         return resp(400, {"error": "Body khong phai JSON"})
-    route = event.get("routeKey", "")
     if route == "POST /events":
         return create_event(body)
     if route == "POST /register":
