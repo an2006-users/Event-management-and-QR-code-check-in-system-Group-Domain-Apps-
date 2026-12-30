@@ -133,6 +133,15 @@ code=$(call_as "khoa-sai" POST "/tickets/$TK6/revoke" '{"reason":"ke tan cong"}'
 check "Thu hoi ve voi khoa sai" 401 "$code"
 code=$(call_as "" GET "/stats?eventId=$EV"); check "Xem thong ke khong co khoa quan tri" 401 "$code"
 
+# 22-23. Moi email chi duoc mot ve cho moi su kien (tuan 4, T8)
+DUP="trung-$RANDOM$RANDOM@test.local"
+EV2=$(new_event "Smoke trung email" "$FUTURE" 10)
+call POST /register "{\"eventId\":\"$EV2\",\"fullName\":\"Lan 1\",\"email\":\"$DUP\"}" >/dev/null
+code=$(call POST /register "{\"eventId\":\"$EV2\",\"fullName\":\"Lan 2\",\"email\":\"${DUP^^}\"}")
+check "Dang ky lai cung email (khac chu hoa) bi tu choi" 409 "$code"
+code=$(call POST /register "{\"eventId\":\"$EV\",\"fullName\":\"Su kien khac\",\"email\":\"$DUP\"}")
+check "Cung email dang ky su kien khac van duoc" 201 "$code"
+
 echo
 echo "== Tong ket: $PASS PASS, $FAIL FAIL tren $((PASS+FAIL)) ca =="
 [ "$FAIL" -eq 0 ]
