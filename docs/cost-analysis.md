@@ -2,7 +2,7 @@
 
 Ngày 31/12/2026. Đơn giá: US East (N. Virginia), chưa trừ free tier.
 
-Kết quả: chi phí biến đổi khoảng **0,02 USD cho một sự kiện 500 người** và **0,45 USD cho một sự kiện 10.000 người**. Chi phí cố định khoảng **2,10 USD mỗi tháng** (2 secret và 13 alarm). Khoản lớn nhất khi sự kiện đông là **email SNS** (khoảng 44% chi phí biến đổi).
+Kết quả: chi phí biến đổi khoảng **0,02 USD cho một sự kiện 500 người** và **0,45 USD cho một sự kiện 10.000 người**. Chi phí cố định khoảng **2,50 USD mỗi tháng** (2 secret và 17 alarm). Khoản lớn nhất khi sự kiện đông là **email SNS** (khoảng 44% chi phí biến đổi).
 
 ## 1. Đơn giá sử dụng
 
@@ -53,17 +53,19 @@ Nếu còn free tier (1 triệu request API, 1 triệu request Lambda, 1.000 ema
 | Khoản | Số lượng | USD/tháng |
 |---|---|---:|
 | Secrets Manager | 2 secret (`eventqr/hmac-key`, `eventqr/admin-key`) | 0,80 |
-| CloudWatch alarm | 13 alarm | 1,30 (0,30 nếu trừ 10 alarm miễn phí) |
+| CloudWatch alarm | 17 alarm (12 Lambda, 1 API 5xx, 3 DynamoDB, 1 SNS) | 1,70 (0,70 nếu trừ 10 alarm miễn phí) |
 | CloudWatch dashboard | 1 dashboard `EventQR` | 0 (trong 3 dashboard miễn phí) |
 | DynamoDB lưu trữ + PITR | Vài MB | ≈ 0 |
-| **Tổng** | | **≈ 2,10** |
+| **Tổng** | | **≈ 2,50** |
+
+Chi phí thực tế đã dùng trên Learner Lab của tài khoản 9923-8242-0471, ghi nhận lúc 02:37 ngày 1/1/2027: **1,5 USD trên 50 USD** cho toàn bộ 4 tuần, kể cả các lần load test ([W4-07](../evidence/Week4/W4-07-chi-phi-thuc-te.png)).
 
 ## 5. Cách giảm chi phí
 
 | Cách | Tác động |
 |---|---|
 | Chỉ gửi email khi người dùng yêu cầu, hoặc gửi link vé ngay trong trang đăng ký | Email là khoản lớn nhất ở quy mô 10.000 người |
-| Bớt alarm Throttles cho các hàm ít dùng (`stats`, `revoke`, `rotate-key`) | 13 xuống 10 alarm, nằm trong free tier |
+| Bớt alarm Throttles cho các hàm ít dùng (`stats`, `revoke`, `rotate-key`) | 17 xuống 14 alarm, giảm 0,30 USD/tháng |
 | Chuyển Lambda sang kiến trúc arm64 | Đơn giá GB-giây thấp hơn khoảng 20% |
 | Đặt lưu log 7 ngày thay vì 14 ngày sau khi hệ thống ổn định | Giảm dung lượng log lưu trữ |
 | Xóa ảnh QR trong S3 sau khi sự kiện kết thúc (S3 Lifecycle) | Không giữ dữ liệu không còn dùng |
@@ -80,5 +82,5 @@ Chỉ dọn sau khi đã nộp và demo xong, mỗi người dọn trên tài kh
 | S3 | `eventqr-24110005-qr` | Phải xóa hết ảnh QR trước |
 | SNS | `eventqr-ticket-notify` | |
 | Secrets Manager | `eventqr/hmac-key`, `eventqr/admin-key` | Xóa có thời gian chờ 7–30 ngày (khôi phục được trong thời gian này); muốn xóa ngay dùng --force-delete-without-recovery |
-| CloudWatch | 13 alarm, dashboard `EventQR`, log group `/aws/lambda/eventqr-*` | |
+| CloudWatch | 17 alarm, dashboard `EventQR`, log group `/aws/lambda/eventqr-*` | |
 
