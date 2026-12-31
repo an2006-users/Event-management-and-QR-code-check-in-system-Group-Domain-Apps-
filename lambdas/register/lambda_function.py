@@ -1,6 +1,7 @@
 """Lambda register: POST /events (tao su kien) va POST /register (dang ky ve)."""
 import json
 import os
+import random
 import time
 import uuid
 from datetime import datetime, timezone
@@ -58,31 +59,39 @@ def register(body, event):
     # (1) ghi ban ghi REG#<eventId>#<email>, that bai neu email nay da dang ky su kien (T8)
     # (2) tang bo dem, that bai neu het cho. Mot dieu kien sai thi ca hai deu khong ghi.
     email = body["email"].strip().lower()
-    try:
-        events_table.meta.client.transact_write_items(TransactItems=[
-            {"Put": {
-                "TableName": events_table.name,
-                "Item": {"eventId": f"REG#{ev['eventId']}#{email}", "type": "registration",
-                         "createdAt": int(time.time())},
-                "ConditionExpression": "attribute_not_exists(eventId)",
-            }},
-            {"Update": {
-                "TableName": events_table.name,
-                "Key": {"eventId": ev["eventId"]},
-                "UpdateExpression": "ADD registeredCount :one",
-                "ConditionExpression": "registeredCount < #cap",
-                "ExpressionAttributeNames": {"#cap": "capacity"},  # capacity la tu khoa danh rieng cua DynamoDB
-                "ExpressionAttributeValues": {":one": 1},
-            }},
-        ])
-    except ClientError as e:
-        if e.response["Error"]["Code"] != "TransactionCanceledException":
-            raise
-        reasons = [r.get("Code") for r in e.response.get("CancellationReasons", [])]
-        if reasons and reasons[0] == "ConditionalCheckFailed":
-            return resp(409, {"error": "Email nay da dang ky su kien", "code": "EMAIL_ALREADY_REGISTERED"})
-        return resp(409, {"error": "Su kien da het cho"})
-
+        # Nhieu nguoi dang ky cung luc vao cung su kien co the lam giao dich bi huy vi TransactionConflict
+    # (cung ghi vao ban ghi bo dem) -> thu lai voi thoi gian cho tang dan, khong bao nham la het cho.
+    for attempt in range(8):
+        try:
+            events_table.meta.client.transact_write_items(TransactItems=[
+                {"Put": {
+                    "TableName": events_table.name,
+                    "Item": {"eventId": f"REG#{ev['eventId']}#{email}", "type": "registration",
+                             "createdAt": int(time.time())},
+                    "ConditionExpression": "attribute_not_exists(eventId)",
+                }},
+                {"Update": {
+                    "TableName": events_table.name,
+                    "Key": {"eventId": ev["eventId"]},
+                    "UpdateExpression": "ADD registeredCount :one",
+                    "ConditionExpression": "registeredCount < #cap",
+                    "ExpressionAttributeNames": {"#cap": "capacity"},  # capacity la tu khoa danh rieng cua DynamoDB
+                    "ExpressionAttributeValues": {":one": 1},
+                }},
+            ])
+            break
+        except ClientError as e:
+            if e.response["Error"]["Code"] != "TransactionCanceledException":
+                raise
+            reasons = [r.get("Code") for r in e.response.get("CancellationReasons", [])] + [None, None]
+            if reasons[0] == "ConditionalCheckFailed":
+                return resp(409, {"error": "Email nay da dang ky su kien", "code": "EMAIL_ALREADY_REGISTERED"})
+            if reasons[1] == "ConditionalCheckFailed":
+                return resp(409, {"error": "Su kien da het cho"})
+            print("Xung dot giao dich, thu lai lan", attempt + 1, reasons[:2])
+            time.sleep(min(1.0, 0.05 * 2 ** attempt) * random.uniform(0.5, 1.5))
+    else:
+        return resp(503, {"error": "He thong dang ban, vui long thu lai", "code": "TRY_AGAIN"})
     ticket_id = "tk" + uuid.uuid4().hex[:16]
     # Vé hết hạn 24 giờ sau giờ bắt đầu sự kiện. Mục test 410 dùng đúng quy tắc này
     exp = int(ev["startEpoch"]) + TICKET_VALID_AFTER_START
