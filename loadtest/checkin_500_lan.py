@@ -183,8 +183,10 @@ try:
     print(f"[{now()}] Buoc 5. Doi chieu:")
     print(f"  Ve duoc check-in thanh cong: {len(ok_per_ticket)}/{len(qr)} | ve co hon 1 lan 200 (check-in trung): {double}")
     print(f"  DynamoDB: {checked_db} ve CHECKED_IN | GET /stats: checkedIn {st.get('checkedIn')}, bo dem checkedInCount {counter}")
-    no_double = (double == 0 and codes.get(200, 0) == len(qr) == checked_db == counter
-                 and codes.get(409, 0) == len(qr))
+    # Khong check-in trung: moi ve dung 1 lan 200, va DynamoDB, /stats, bo dem deu bang so ve.
+    # Request bi tu choi vi gioi han (503/429) duoc bao rieng, khong tinh la check-in trung.
+    no_double = double == 0 and codes.get(200, 0) == len(qr) == checked_db == counter
+    rejected = sum(n for c, n in codes.items() if c not in (200, 409))
 
     # ---------- 6. CloudWatch ----------
     print(f"[{now()}] Cho 2 phut de CloudWatch cap nhat so lieu...")
@@ -211,8 +213,8 @@ try:
           f"{metric('ConcurrentExecutions','Maximum'):.0f} | Duration p99 {metric('Duration','p99'):.0f} ms, "
           f"lon nhat {metric('Duration','Maximum'):.0f} ms")
     print()
-    print(f"== Ket qua: {codes.get(200,0)} lan 200 + {codes.get(409,0)} lan 409 tren {len(results)} lan quet | "
-          f"check-in trung: {double} | khong check-in trung: {'DAT' if no_double else 'KHONG DAT'} ==")
+    print(f"== Ket qua: {codes.get(200,0)} lan 200 + {codes.get(409,0)} lan 409 + {rejected} lan bi tu choi vi gioi han "
+        f"tren {len(results)} lan quet | check-in trung: {double} | khong check-in trung: {'DAT' if no_double else 'KHONG DAT'} ==")
 finally:
     for s, pol in old_policy.items():
         sns.set_subscription_attributes(SubscriptionArn=s, AttributeName="FilterPolicy", AttributeValue=pol or "{}")
