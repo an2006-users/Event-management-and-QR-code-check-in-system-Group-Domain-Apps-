@@ -6,8 +6,10 @@ from eventqr_common import events_table, resp, tickets_table
 def count_tickets(event_id, status=None):
     #Dem ve cua mot su kien qua GSI eventId-index (co phan trang).
     kwargs = {"IndexName": "eventId-index", "KeyConditionExpression": Key("eventId").eq(event_id), "Select": "COUNT"}
+    filters = Attr("eventId").exists()
     if status:
-        kwargs["FilterExpression"] = Attr("status").eq(status) # Lọc riêng các vé có status = CHECKED_IN
+        filters = filters & Attr("status").eq(status) # Lọc riêng các vé có status = CHECKED_IN
+    kwargs["FilterExpression"] = filters
     total = 0
     while True:
         page = tickets_table.query(**kwargs)

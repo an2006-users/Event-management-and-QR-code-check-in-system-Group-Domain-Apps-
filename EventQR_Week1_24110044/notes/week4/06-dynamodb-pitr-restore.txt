@@ -1,19 +1,32 @@
-EVENTQR WEEK 4 - KHÔI PHỤC DYNAMODB BẰNG PITR
+# Nhật ký em thực hiện diễn tập DynamoDB PITR – Week 4
 
-1. Ngày thực hiện và môi trường
-- Ngày:
-- Người thực hiện:
-- Region:
-- Bảng:
+## 1. Mục tiêu thực hiện
 
-2. Mục tiêu và thời điểm khôi phục
+Em diễn tập khôi phục bảng vé sang bảng mới và kiểm tra dữ liệu khôi phục mà không ghi đè bảng nguồn.
 
-3. Kiểm tra trước khi thực hiện
+## 2. Quá trình thực hiện
 
-4. Lệnh/thao tác đã chạy
+### 2.1. Công cụ và môi trường
 
-5. Kết quả khôi phục và xác minh dữ liệu
+- Em thao tác trên DynamoDB tại region `us-east-1`.
+- Em kiểm tra bảng nguồn `eventqr-tickets`; evidence cho thấy PITR bật với recovery period 35 ngày.
 
-6. Đường dẫn evidence
+### 2.2. Các bước thực hiện
 
-7. Ghi chú an toàn và kỹ thuật
+- Em thực hiện khôi phục PITR sang bảng `eventqr-tickets-restore-w4`.
+- Em chờ bảng mới đạt trạng thái hoạt động rồi kiểm tra dữ liệu bằng thao tác scan trong evidence.
+- Em giữ bảng restore riêng, không dùng thay bảng nguồn.
+
+## 3. Kết quả thực hiện và kiểm thử
+
+### 3.1. Kết quả đạt được
+
+- Em xác minh `eventqr-tickets-restore-w4` có trạng thái `ACTIVE`.
+- Em kiểm tra dữ liệu thực tế; scan evidence trả 27 items.
+- Em đối chiếu inventory và ghi nhận bốn bảng DynamoDB dùng `PAY_PER_REQUEST`.
+
+### 3.2. Minh chứng
+
+- Em lưu [minh chứng PITR bật trên bảng nguồn](../../evidence/week4/06-dynamodb-pitr-restore/W4-01-pitr-enabled.jpg).
+- Em đối chiếu [bảng restore ACTIVE](../../evidence/week4/06-dynamodb-pitr-restore/W4-02-restored-table.jpg), [kết quả scan 27 items](../../evidence/week4/06-dynamodb-pitr-restore/W4-03-restored-data.jpg) và [DynamoDB inventory](../../evidence/week4/08-resource-cleanup/W4-08c-dynamodb-resource-inventory.jpg).
+

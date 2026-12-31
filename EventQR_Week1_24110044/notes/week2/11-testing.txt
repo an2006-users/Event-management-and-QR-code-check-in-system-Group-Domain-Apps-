@@ -79,3 +79,4 @@ Kiểm thử 11 - Giới hạn capacity
 - Worklog/evidence ghi nhận tạo event, đăng ký, QR/S3, email SNS, concurrent check-in, ticket DynamoDB, stats HTTP 200 và CloudWatch REPORT.
 - Kết quả QR bị chỉnh sửa HTTP 401, vé hết hạn HTTP 410, vé bị thu hồi HTTP 403 và capacity=1 HTTP 409 cũng được ghi nhận.
 - Nguyên nhân lần stats HTTP 400 không được ghi trong worklog. Workspace không có cấu hình CloudWatch Metrics, alarms, dashboard, kiểm thử tải lớn hoặc kiểm thử phục hồi.
+

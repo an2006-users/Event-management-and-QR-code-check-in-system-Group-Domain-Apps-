@@ -1,24 +1,38 @@
-EVENTQR WEEK 4 - RÀ SOÁT VÀ DỌN DẸP TÀI NGUYÊN
+# Nhật ký em thực hiện kiểm kê và rà soát cleanup – Week 4
 
-1. Ngày thực hiện và môi trường
-- Ngày:
-- Người thực hiện:
-- Region:
+## 1. Mục tiêu thực hiện
 
-2. Mục tiêu và phạm vi
+Em kiểm kê tài nguyên AWS EventQR, xác minh cấu hình billing/retention và ghi nhận tài nguyên cần giữ. Em không thực hiện xóa AWS resources.
 
-3. Kiểm kê tài nguyên và phụ thuộc
+## 2. Quá trình thực hiện
 
-4. Xác nhận trước thao tác
-- Dữ liệu cần giữ:
-- Tài nguyên cần cho demo:
-- Backup/PITR:
-- Phê duyệt:
+### 2.1. Công cụ và môi trường
 
-5. Lệnh/thao tác đã chạy
+- Em sử dụng AWS Console và AWS CloudShell tại region `us-east-1`.
+- Em rà soát DynamoDB, CloudWatch Logs/alarms, S3, Lambda, API Gateway, SNS và Secrets Manager.
 
-6. Kết quả và xác minh sau thao tác
+### 2.2. Các bước thực hiện
 
-7. Đường dẫn evidence
+- Em kiểm tra bốn bảng `eventqr-events`, `eventqr-tickets`, `eventqr-blocklist`, `eventqr-tickets-restore-w4` và xác minh `PAY_PER_REQUEST`.
+- Em rà soát bảy Lambda log groups EventQR và retention 14 ngày; cập nhật/xác minh retention cho `admin-auth`.
+- Em kiểm tra tám CloudWatch alarms, bucket S3, Lambda/API Gateway, SNS và Secrets Manager.
+- Em ghi nhận cần giữ API phụ `eventqr-http-api`, Lambda `eventqr-hello-fn` và các tài nguyên EventQR cần thiết.
+- Em không chạy lệnh xóa.
 
-8. Ghi chú an toàn
+## 3. Kết quả thực hiện và kiểm thử
+
+### 3.1. Kết quả đạt được
+
+- Em giữ tám alarms; ảnh inventory hiển thị trạng thái `OK`.
+- Em ghi nhận bucket `eventqr-24110044-851725565467-2026` có 26 objects, tổng khoảng 13.9 KiB.
+- Em xác minh bốn bảng DynamoDB ở `PAY_PER_REQUEST` và bảy log groups có retention 14 ngày.
+- Em xác minh `eventqr-tickets-restore-w4` ở trạng thái `ACTIVE`; scan evidence có 27 items.
+- Em hoàn tất inventory/cleanup review và không xóa tài nguyên AWS.
+
+### 3.2. Minh chứng
+
+- Em lưu [ảnh resource inventory](../../evidence/week4/08-resource-cleanup/).
+- Em đối chiếu [tổng hợp tài nguyên](../../docs/week4/resource-cleanup.md).
+- Em ghi chi tiết PITR tại [06-dynamodb-pitr-restore.txt](./06-dynamodb-pitr-restore.txt).
+- Em không ghi secret value, admin token, subscription email hoặc QR payload.
+

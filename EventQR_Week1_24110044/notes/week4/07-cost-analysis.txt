@@ -1,21 +1,39 @@
-EVENTQR WEEK 4 - PHÂN TÍCH CHI PHÍ
+# Nhật ký em thực hiện Cost Analysis và tối ưu chi phí – Week 4
 
-1. Ngày thực hiện và môi trường
-- Ngày:
-- Người thực hiện:
-- Region:
-- Nguồn giá và ngày tra cứu:
+## 1. Mục tiêu thực hiện
 
-2. Giả định quy mô
-- 500 người tham dự:
-- 10.000 người tham dự:
+Em đối chiếu estimate AWS Pricing Calculator với Cost Explorer và kiểm tra các cấu hình tài nguyên liên quan đến chi phí.
 
-3. Các dịch vụ và giả định sử dụng
+## 2. Quá trình thực hiện
 
-4. Cách tính/lệnh đã sử dụng
+### 2.1. Công cụ và môi trường
 
-5. Kết quả ước tính
+- Em sử dụng AWS Pricing Calculator và AWS Cost Explorer.
+- Em thao tác trên AWS CloudShell tại region `us-east-1`.
+- Em rà soát DynamoDB, CloudWatch Logs/alarms và S3 của EventQR.
 
-6. Đường dẫn evidence/tài liệu nguồn
+### 2.2. Các bước thực hiện
 
-7. Giới hạn và ghi chú
+- Em mở estimate trong Pricing Calculator và đối chiếu sáu ảnh dịch vụ.
+- Em kiểm tra MTD và trạng thái budget/cost anomaly monitor trong Cost Explorer.
+- Em đặt retention 14 ngày cho `/aws/lambda/eventqr-admin-auth` rồi truy vấn xác nhận.
+- Em kiểm tra billing mode của bốn DynamoDB tables và rà soát log groups, alarms cùng S3 inventory.
+- Em đối chiếu lệnh đặt retention trong ảnh CloudShell: `aws logs put-retention-policy --log-group-name "/aws/lambda/eventqr-admin-auth" --retention-in-days 14 --region us-east-1 --no-cli-pager`.
+
+## 3. Kết quả thực hiện và kiểm thử
+
+### 3.1. Kết quả đạt được
+
+- Em ghi nhận Pricing Calculator ước tính khoảng USD `1.20/tháng`, USD `14.40/12 tháng`.
+- Em đối chiếu estimate đã chụp: API Gateway `0.00`; Lambda `0.00` (profile 1.600 requests, 300 ms, 256 MB); DynamoDB `0.35`; S3 `0.00`; CloudWatch `0.85` USD/tháng.
+- Em ghi nhận Cost Explorer MTD khoảng USD `1.24` ở cấp account; em không quy toàn bộ khoản này cho EventQR.
+- Em không tìm thấy estimate riêng cho SNS hoặc Secrets Manager.
+- Em xác minh bốn bảng DynamoDB dùng `PAY_PER_REQUEST`; bảy Lambda log groups EventQR có retention 14 ngày; em giữ tám alarms.
+- Em ghi nhận bucket `eventqr-24110044-851725565467-2026` có 26 objects, khoảng 13.9 KiB.
+- Em không có phép đo trước/sau để xác định số tiền tiết kiệm. Em ghi nhận ảnh Cost Explorer chưa có budget hoặc cost anomaly monitor.
+
+### 3.2. Minh chứng
+
+- Em đối chiếu [sáu ảnh Pricing Calculator/Cost Explorer](../../evidence/week4/07-cost-analysis/).
+- Em lưu minh chứng [log retention và alarms](../../evidence/week4/08-resource-cleanup/W4-08a-cloudwatch-log-retention-inventory.jpg), [lệnh đặt retention](../../evidence/week4/08-resource-cleanup/W4-08k-admin-auth-log-retention.jpg), [DynamoDB billing mode](../../evidence/week4/08-resource-cleanup/W4-08d-dynamodb-on-demand-billin.jpg) và [S3 inventory](../../evidence/week4/08-resource-cleanup/W4-08f-s3-storage-inventory.jpg).
+

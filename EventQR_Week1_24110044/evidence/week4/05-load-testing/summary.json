@@ -1,0 +1,15 @@
+{
+  "eventId": "evf9d36a983e",
+  "totalRequests": 500,
+  "workers": 5,
+  "httpStatusCounts": {
+    "200": 500
+  },
+  "http200": 500,
+  "http409": 0,
+  "otherOrFailed": 0,
+  "durationSeconds": 7.62,
+  "requestsPerSecond": 65.64,
+  "latencyP50Ms": 63.35,
+  "latencyP95Ms": 83.95
+}

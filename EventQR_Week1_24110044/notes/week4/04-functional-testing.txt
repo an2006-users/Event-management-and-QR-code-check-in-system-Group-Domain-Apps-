@@ -1,24 +1,37 @@
-EVENTQR WEEK 4 - KIỂM THỬ CHỨC NĂNG
+# Nhật ký em thực hiện kiểm thử chức năng EventQR – Week 4
 
-1. Ngày thực hiện và môi trường
-- Ngày:
-- Người thực hiện:
-- Region:
+## 1. Mục tiêu thực hiện
 
-2. Mục tiêu và phạm vi
-- Đăng ký:
-- Tạo QR:
-- Check-in:
-- Thống kê:
-- Thu hồi vé:
-- Trường hợp lỗi:
+Em kiểm tra các luồng đăng ký và QR, check-in, thống kê, thu hồi vé và xử lý email trùng trên giao diện EventQR.
 
-3. Các bước thực hiện
+## 2. Quá trình thực hiện
 
-4. Lệnh/thao tác đã chạy
+### 2.1. Công cụ và môi trường
 
-5. Kết quả thực tế
+- Em chạy giao diện local bằng Python 3.12.10 tại `http://127.0.0.1:8765/`.
+- Em kiểm thử các API ở region `us-east-1`: `POST /register`, `POST /checkin`, `GET /stats?eventId=...`, `POST /tickets/{id}/revoke`.
 
-6. Đường dẫn evidence
+### 2.2. Các bước thực hiện
 
-7. Ghi chú kỹ thuật
+- Em mở giao diện và đăng ký vé test, sau đó kiểm tra QR hiển thị.
+- Em gửi check-in cho vé hợp lệ và đối chiếu response khi check-in lại.
+- Em tải thống kê event trên giao diện.
+- Em thực hiện revoke vé test và kiểm tra response API.
+- Em gửi lại đăng ký với cùng email trong event.
+
+## 3. Kết quả thực hiện và kiểm thử
+
+### 3.1. Kết quả đạt được
+
+- Em xác minh đăng ký thành công và QR hiển thị trên giao diện.
+- Em ghi nhận check-in hợp lệ trả HTTP `200`; check-in lặp trả HTTP `409 ALREADY_CHECKED_IN`.
+- Em kiểm tra Stats: capacity `100`, registered `1`, checked-in `1`, tỷ lệ `100%`.
+- Em xác minh revoke vé test trả HTTP `200`, `result: REVOKED`.
+- Em ghi nhận email đăng ký lần đầu trả HTTP `201`; đăng ký trùng trả HTTP `409 EMAIL_ALREADY_REGISTERED`.
+
+### 3.2. Minh chứng
+
+- Em lưu [ảnh kiểm thử chức năng](../../evidence/week4/04-functional-testing/).
+- Em đối chiếu [ảnh final demo W4-09a đến W4-09e](../../evidence/week4/09-final-demo/).
+- Em không đưa Bearer token, HMAC key, QR payload hoặc dữ liệu cá nhân vào ghi chú.
+

@@ -81,7 +81,7 @@ Routes được hiển thị trong ảnh deploy:
 | `GET` | `/stats` |
 | `POST` | `/tickets/{id}/revoke` |
 
-Năm route đầu được hiển thị trong ảnh triển khai `infra/week2_deploy.sh`. Route revoke được bổ sung/xác minh riêng trong Week 3; không quy route này cho script triển khai Week 2.
+Năm route đầu được hiển thị trong ảnh triển khai `infra/week2_deploy.sh`. Route revoke được bổ sung/xác minh riêng trong Week 3; không quy route này cho script triển khai Week 2. 
 
 ## 4. Quy trình smoke test
 

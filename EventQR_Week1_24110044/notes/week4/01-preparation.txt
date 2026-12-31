@@ -1,19 +1,30 @@
-EVENTQR WEEK 4 - CHUẨN BỊ
+# Nhật ký em thực hiện kiểm tra ban đầu – Week 4
 
-1. Ngày thực hiện và môi trường
-- Ngày:
-- Người thực hiện:
-- Tài khoản/phòng lab:
-- Region:
+## 1. Mục tiêu thực hiện
 
-2. Mục tiêu
+Em ghi nhận cấu hình API, DynamoDB, Lambda, IAM và monitoring trước các bài kiểm thử Week 4.
 
-3. Các bước thực hiện
+## 2. Quá trình thực hiện
 
-4. Lệnh/thao tác đã chạy
+### 2.1. Công cụ và môi trường
 
-5. Kết quả thực tế
+- Em sử dụng AWS Academy Learner Lab tại region `us-east-1`.
+- Em thao tác trên AWS Console và AWS CloudShell; em rà soát vai trò `LabRole`.
 
-6. Đường dẫn evidence
+### 2.2. Các bước thực hiện
 
-7. Ghi chú kỹ thuật
+- Em kiểm tra API routes, schema bảng DynamoDB, trạng thái PITR, cấu hình Lambda và chính sách IAM.
+- Em ghi nhận baseline khi truy vấn: `eventqr-events` 9 items, `eventqr-tickets` 13 items, `eventqr-blocklist` 2 items.
+
+## 3. Kết quả thực hiện và kiểm thử
+
+### 3.1. Kết quả đạt được
+
+- Em ghi nhận cấu hình và tài nguyên EventQR thuộc phạm vi rà soát.
+- Em ghi rõ các item count là snapshot tại lần truy vấn, không khẳng định số lượng hiện tại.
+
+### 3.2. Minh chứng
+
+- Em lưu [ảnh AWS Console](../../evidence/week4/01-preparation/).
+- Em không đưa token, secret hoặc QR payload vào ghi chú.
+

@@ -1,25 +1,36 @@
-EVENTQR WEEK 4 - KIỂM THỬ TẢI
+# Nhật ký em thực hiện Load Test check-in – Week 4
 
-1. Ngày thực hiện và môi trường
-- Ngày:
-- Người thực hiện:
-- Region:
+## 1. Mục tiêu thực hiện
 
-2. Mục tiêu và giới hạn an toàn
-- Mục tiêu số request:
-- Tốc độ/thời lượng:
-- Điều kiện dừng:
+Em chạy tải cho endpoint check-in và ghi nhận riêng kết quả kiểm thử hai request check-in đồng thời.
 
-3. Chuẩn bị dữ liệu và các bước thực hiện
+## 2. Quá trình thực hiện
 
-4. Lệnh/script đã chạy
+### 2.1. Công cụ và môi trường
 
-5. Kết quả thực tế và chỉ số
-- Tổng request:
-- Thành công/thất bại:
-- Độ trễ:
-- Errors/Throttles:
+- Em sử dụng AWS CloudShell để kiểm thử endpoint `POST /checkin`.
+- Em chạy script `python3 run_test.py` trong thư mục `week4-loadtest`.
+- Em sử dụng bộ dữ liệu với event test ID `evf9d36a983e`.
 
-6. Đường dẫn evidence
+### 2.2. Các bước thực hiện
 
-7. Ghi chú kỹ thuật
+- Em chuẩn bị dữ liệu test và chạy 500 request với 5 workers.
+- Em kiểm tra summary trên CloudShell và đối chiếu `summary.json` với `results.csv`.
+- Em đối chiếu riêng ảnh kết quả hai request cùng vé của bài concurrent check-in; em không gộp kết quả này vào load test.
+
+## 3. Kết quả thực hiện và kiểm thử
+
+### 3.1. Kết quả đạt được
+
+- Em ghi nhận load test có 500 HTTP `200`, 0 HTTP `409`, 0 request lỗi.
+- Em ghi nhận duration `7.62` giây; throughput `65.64` requests/second.
+- Em ghi nhận P50 `63.35` ms và P95 `83.95` ms.
+- Em xác định đây là 500 lượt check-in với 5 workers, không phải 500 người dùng đồng thời.
+- Em ghi nhận concurrent test riêng có một HTTP `200` và một HTTP `409 ALREADY_CHECKED_IN`.
+
+### 3.2. Minh chứng
+
+- Em lưu [CloudShell summary](../../evidence/week4/05-load-testing/W4-03-load-test-500.jpg).
+- Em đối chiếu [summary.json](../../evidence/week4/05-load-testing/summary.json) và [results.csv](../../evidence/week4/05-load-testing/results.csv).
+- Em lưu [ảnh concurrent check-in](../../evidence/week4/05-load-testing/W4-01-concurrent-checkin.jpg) và [trạng thái ticket](../../evidence/week4/05-load-testing/W4-02-ticket-checked-in.jpg).
+

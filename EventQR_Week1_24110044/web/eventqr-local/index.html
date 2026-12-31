@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b2d">
+    <title>EventQR | Local Test Console</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/vendor/jsQR.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="EventQR, về đầu trang">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M3 3h10v10H3zM19 3h10v10H19zM3 19h10v10H3z" stroke="currentColor" stroke-width="3"/>
+            <path d="M19 19h4v4h-4zM25 25h4v4h-4zM25 19h4M19 29h3" stroke="currentColor" stroke-width="3"/>
+          </svg>
+        </span>
+        <span>Event<span class="brand-accent">QR</span></span>
+        <span class="brand-divider"></span>
+        <span class="brand-subtitle">LOCAL TEST CONSOLE</span>
+      </a>
+      <div class="topbar-meta">
+        <span class="environment-pill"><span class="status-dot"></span>AWS · us-east-1</span>
+        <span class="api-host">b0y8may98a.execute-api.us-east-1.amazonaws.com</span>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">EVENT OPERATIONS</p>
+          <h1>Kiểm thử EventQR</h1>
+          <p class="intro-copy">Bảng điều khiển cục bộ kết nối trực tiếp các API EventQR đã có.</p>
+        </div>
+        <label class="token-field">
+          <span>Bearer token <span class="muted">(chức năng quản trị)</span></span>
+          <input id="auth-token" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="Chỉ nhập nếu API yêu cầu">
+          <small>Chỉ giữ trong bộ nhớ tab; không lưu vào storage hoặc ghi log.</small>
+        </label>
+      </section>
+
+      <nav class="tabs" aria-label="Các chức năng EventQR">
+        <button class="tab active" type="button" data-tab="dashboard">
+          <span class="tab-icon">01</span>Tổng quan
+        </button>
+        <button class="tab" type="button" data-tab="register">
+          <span class="tab-icon">02</span>Đăng ký vé
+        </button>
+        <button class="tab" type="button" data-tab="checkin">
+          <span class="tab-icon">03</span>QR Check-in
+        </button>
+        <button class="tab" type="button" data-tab="admin">
+          <span class="tab-icon">04</span>Quản trị
+        </button>
+      </nav>
+
+      <section class="view active" id="view-dashboard" aria-labelledby="dashboard-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LIVE DATA</p>
+            <h2 id="dashboard-title">Tổng quan sự kiện</h2>
+          </div>
+          <form id="stats-form" class="inline-form">
+            <label for="stats-event-id">Event ID</label>
+            <input id="stats-event-id" name="eventId" autocomplete="off"
+                   placeholder="Nhập eventId đã triển khai" required>
+            <button class="button button-primary" type="submit">
+              <span class="button-label">Tải thống kê</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div id="stats-message" class="message" role="status" aria-live="polite">
+          Nhập Event ID rồi tải dữ liệu từ API AWS.
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card stat-event">
+            <span class="stat-label">Sự kiện</span>
+            <strong id="stat-name" class="stat-value stat-name">—</strong>
+            <span id="stat-event-id" class="stat-detail">Chưa tải dữ liệu</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Vé đã đăng ký</span>
+            <strong id="stat-registered" class="stat-value">—</strong>
+            <span id="stat-capacity" class="stat-detail">Sức chứa: —</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Đã check-in</span>
+            <strong id="stat-checked-in" class="stat-value">—</strong>
+            <span class="stat-detail">Dữ liệu thật từ endpoint /stats</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Tỷ lệ check-in</span>
+            <strong id="stat-rate" class="stat-value">—</strong>
+            <span class="stat-detail">Tính theo response của API</span>
+          </article>
+        </div>
+
+        <article class="panel api-panel">
+          <div class="panel-icon icon-blue">↗</div>
+          <div class="panel-content">
+            <h3>Kết nối API</h3>
+            <p>Yêu cầu trình duyệt đi qua proxy chỉ-bind vào localhost; proxy chuyển tiếp tới API Gateway đã cấu hình. Không dùng dữ liệu mẫu.</p>
+            <div class="endpoint-row"><span class="method method-get">GET</span><code>/stats?eventId=…</code></div>
+          </div>
+          <span class="region-tag">us-east-1</span>
+        </article>
+      </section>
+
+      <section class="view" id="view-register" aria-labelledby="register-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TICKET ISSUANCE</p>
+            <h2 id="register-title">Đăng ký vé</h2>
+            <p class="section-copy">Tạo vé qua API đang hoạt động. QR được lấy từ endpoint vé thực tế.</p>
+          </div>
+        </div>
+
+        <div class="two-column">
+          <article class="panel form-panel">
+            <div class="panel-heading">
+              <div class="panel-icon icon-violet">✳</div>
+              <div><h3>Thông tin người tham dự</h3><p>Các trường được gửi tới <code>POST /register</code>.</p></div>
+            </div>
+            <form id="register-form" class="stack-form">
+              <label for="register-event-id">Event ID</label>
+              <input id="register-event-id" name="eventId" required autocomplete="off"
+                     placeholder="Ví dụ: eventId có trong AWS">
+
+              <label for="full-name">Họ và tên</label>
+              <input id="full-name" name="fullName" required maxlength="120"
+                     autocomplete="name" placeholder="Tên người tham dự">
+
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required maxlength="254"
+                     autocomplete="email" placeholder="name@example.com">
+
+              <button class="button button-primary button-wide" type="submit">
+                <span class="button-label">Đăng ký vé</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+            <div id="register-message" class="message" role="status" aria-live="polite" hidden></div>
+          </article>
+
+          <article class="panel ticket-panel" id="ticket-panel">
+            <div class="panel-heading">
+              <div class="panel-icon icon-green">▦</div>
+              <div><h3>QR Ticket</h3><p>Ảnh được tải từ <code>GET /tickets/{id}/qr</code>.</p></div>
+            </div>
+            <div class="ticket-empty" id="ticket-empty">
+              <div class="qr-placeholder" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <p>QR của vé sẽ hiển thị sau khi AWS hoàn tất tác vụ tạo ảnh.</p>
+            </div>
+            <div class="ticket-result" id="ticket-result" hidden>
+              <div class="ticket-time-details" id="ticket-time-details" hidden>
+                <p><span>Phát hành</span><strong id="ticket-issued-at">—</strong></p>
+                <p><span>Hết hạn</span><strong id="ticket-expires-at">—</strong></p>
+                <div id="ticket-validity" class="ticket-validity" role="status" aria-live="polite"></div>
+              </div>
+              <div class="qr-frame" id="qr-frame" hidden>
+                <img id="ticket-qr" alt="QR code của vé EventQR" hidden>
+                <div id="qr-loading" class="qr-loading"><span class="spinner spinner-visible"></span><span>Đang đợi ảnh QR từ AWS…</span></div>
+              </div>
+              <p class="ticket-id-label">TICKET ID</p>
+              <code id="ticket-id" class="ticket-id">—</code>
+              <a id="ticket-link" class="text-link" href="#" target="_blank" rel="noreferrer" hidden>Mở URL QR trong tab mới ↗</a>
+              <p id="ticket-qr-note" class="private-note">Payload và chữ ký HMAC không được hiển thị trong giao diện.</p>
+              <button id="retry-qr" class="button button-secondary button-wide" type="button" hidden>Thử tải QR lại</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-checkin" aria-labelledby="checkin-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">GATE OPERATIONS</p>
+            <h2 id="checkin-title">QR Scanner / Check-in</h2>
+            <p class="section-copy">Quét bằng API native hoặc bộ giải mã cục bộ; cũng có thể dán QR payload để kiểm thử.</p>
+          </div>
+        </div>
+
+        <div class="two-column scanner-layout">
+          <article class="panel scanner-panel">
+            <div class="panel-heading">
+              <div class="panel-icon icon-blue">◎</div>
+              <div><h3>Quét bằng camera</h3><p>Cho phép truy cập camera khi trình duyệt hỏi. Giải mã QR chạy cục bộ trong trình duyệt.</p></div>
+            </div>
+            <div class="camera-frame">
+              <video id="camera-video" playsinline muted hidden></video>
+              <div id="camera-placeholder" class="camera-placeholder">
+                <span class="camera-symbol">⌾</span>
+                <span id="camera-hint">Camera chưa được bật</span>
+              </div>
+              <div class="camera-guide" aria-hidden="true"></div>
+            </div>
+            <div class="button-row">
+              <button id="start-camera" class="button button-primary" type="button">Bật camera</button>
+              <button id="stop-camera" class="button button-secondary" type="button" disabled>Dừng camera</button>
+            </div>
+            <p id="camera-message" class="message" role="status" aria-live="polite">Cần trình duyệt hỗ trợ BarcodeDetector và quyền camera.</p>
+          </article>
+
+          <article class="panel manual-panel">
+            <div class="panel-heading">
+              <div class="panel-icon icon-amber">⌁</div>
+              <div><h3>Kiểm tra thủ công</h3><p>Gửi payload nguyên dạng tới <code>POST /checkin</code>.</p></div>
+            </div>
+            <form id="checkin-form" class="stack-form">
+              <label for="gate-id">Gate ID</label>
+              <input id="gate-id" name="gateId" maxlength="32" value="gate-1" autocomplete="off">
+
+              <label for="qr-payload">QR payload <span class="muted">· nội dung được ẩn</span></label>
+              <input id="qr-payload" name="qrPayload" type="password" required autocomplete="off"
+                     spellcheck="false" placeholder="Dán nội dung QR tại đây">
+
+              <button class="button button-primary button-wide" type="submit">
+                <span class="button-label">Xác thực và check-in</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+            <div id="checkin-message" class="message" role="status" aria-live="polite" hidden></div>
+            <div class="response-card" id="checkin-response" hidden>
+              <span class="response-label">KẾT QUẢ TỪ API</span>
+              <strong id="checkin-result-title">—</strong>
+              <span id="checkin-result-detail"></span>
+              <span id="checkin-http" class="http-code"></span>
+            </div>
+            <p class="private-note">QR payload chỉ được giữ trong tab để gửi request; không lưu trữ hoặc ghi log.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-admin" aria-labelledby="admin-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ACCESS CONTROL</p>
+            <h2 id="admin-title">Quản trị</h2>
+            <p class="section-copy">Tạo sự kiện, thu hồi vé và kiểm tra response từ API quản trị.</p>
+          </div>
+        </div>
+        <div class="two-column">
+          <article class="panel form-panel">
+            <div class="panel-heading">
+              <div class="panel-icon icon-violet">✳</div>
+              <div>
+                <h3>Tạo sự kiện</h3>
+                <p>Gửi tới <code>POST /events</code>, được bảo vệ bởi <code>EventQRAdminAuthorizer</code>.</p>
+              </div>
+            </div>
+            <form id="event-create-form" class="stack-form">
+              <label for="event-name">Tên sự kiện</label>
+              <input id="event-name" name="name" required maxlength="160" autocomplete="off"
+                     placeholder="Tên sự kiện">
+
+              <label for="event-start-at">Ngày và giờ bắt đầu</label>
+              <input id="event-start-at" name="startAt" type="datetime-local" step="60" required>
+              <span class="field-hint">Cả hai mốc giờ nhập theo múi giờ Asia/Ho_Chi_Minh (GMT+7).</span>
+
+              <label for="event-end-at">Ngày và giờ kết thúc</label>
+              <input id="event-end-at" name="endAt" type="datetime-local" step="60" required>
+              <span class="field-hint">Thời điểm kết thúc phải sau thời điểm bắt đầu.</span>
+
+              <label for="event-venue">Địa điểm</label>
+              <input id="event-venue" name="venue" required maxlength="200" autocomplete="off"
+                     placeholder="Địa điểm tổ chức">
+
+              <label for="event-capacity">Sức chứa</label>
+              <input id="event-capacity" name="capacity" type="number" min="1" step="1" required
+                     inputmode="numeric" placeholder="Ví dụ: 100">
+
+              <button class="button button-primary button-wide" type="submit">
+                <span class="button-label">Tạo sự kiện</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+            <div id="event-create-message" class="message" role="status" aria-live="polite" hidden></div>
+            <div id="created-event" class="response-card success" hidden>
+              <span class="response-label">EVENT ĐÃ TẠO TỪ API</span>
+              <strong>HTTP 201</strong>
+              <code id="created-event-id"></code>
+            </div>
+          </article>
+
+          <article class="panel form-panel admin-revoke-panel">
+            <div class="panel-heading">
+              <div class="panel-icon icon-amber">↺</div>
+              <div>
+                <h3>Thu hồi vé</h3>
+                <p>Gửi tới <code>POST /tickets/{id}/revoke</code>; API trả trạng thái thực tế.</p>
+              </div>
+            </div>
+            <form id="ticket-revoke-form" class="stack-form">
+              <label for="ticket-revoke-id">Ticket ID</label>
+              <input id="ticket-revoke-id" name="ticketId" required maxlength="80"
+                     pattern="[A-Za-z0-9_\-]{1,80}" autocomplete="off"
+                     placeholder="Nhập Ticket ID cần thu hồi">
+              <button id="ticket-revoke-button" class="button button-primary button-wide" type="submit">
+                <span class="button-label">Thu hồi vé</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+            <div id="ticket-revoke-message" class="message" role="status" aria-live="polite" hidden></div>
+            <div id="ticket-revoke-response" class="response-card" hidden>
+              <span class="response-label">RESPONSE THỰC TẾ TỪ API</span>
+              <strong id="ticket-revoke-result-title">—</strong>
+              <span id="ticket-revoke-result-detail"></span>
+              <span id="ticket-revoke-http" class="http-code"></span>
+              <pre id="ticket-revoke-response-body" class="response-json"></pre>
+            </div>
+            <section id="revoked-ticket-checkin" class="revoked-checkin" hidden>
+              <h4>Thử check-in vé đã thu hồi</h4>
+              <p>Lấy ảnh QR thật bằng Ticket ID, giải mã cục bộ rồi gửi payload tới <code>POST /checkin</code>. Payload không hiển thị hoặc ghi log. Chỉ thử với vé đã thu hồi và còn hạn; nếu API bất ngờ chấp nhận, trạng thái vé AWS có thể đổi.</p>
+              <button id="test-revoked-checkin" class="button button-secondary button-wide" type="button">
+                <span class="button-label">Kiểm tra check-in sau revoke</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+              <div id="revoked-checkin-message" class="message" role="status" aria-live="polite" hidden></div>
+              <div id="revoked-checkin-response" class="response-card" hidden>
+                <span class="response-label">RESPONSE THỰC TẾ TỪ API</span>
+                <strong id="revoked-checkin-result-title">—</strong>
+                <span id="revoked-checkin-result-detail"></span>
+                <span id="revoked-checkin-http" class="http-code"></span>
+                <pre id="revoked-checkin-response-body" class="response-json"></pre>
+              </div>
+            </section>
+          </article>
+        </div>
+        <article class="panel admin-warning">
+          <div class="panel-icon icon-amber">!</div>
+          <div>
+            <h3>Token và quyền quản trị</h3>
+            <p>Bearer token được giữ trong bộ nhớ trang và chuyển tiếp qua proxy localhost; proxy không ghi log header. Giao diện gửi token cho các request khi người dùng đã nhập.</p>
+            <p>Route revoke và Lambda <code>eventqr-revoke</code> được ghi nhận trong evidence Week 3. Cấu hình Authorizer gắn với route revoke không có trong source/evidence hiện tại; hãy xác minh quyền trên API Gateway trước khi dùng.</p>
+            <div class="endpoint-row"><span class="method method-post">POST</span><code>/events</code></div>
+            <div class="endpoint-row"><span class="method method-post">POST</span><code>/tickets/{id}/revoke</code></div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>EventQR · Local-only console</span>
+        <span>Không triển khai AWS · Không lưu dữ liệu kiểm thử trong trình duyệt</span>
+      </footer>
+    </main>
+  </body>
+</html>

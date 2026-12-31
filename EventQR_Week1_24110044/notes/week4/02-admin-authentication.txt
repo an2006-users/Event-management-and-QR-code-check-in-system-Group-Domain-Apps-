@@ -1,21 +1,37 @@
-EVENTQR WEEK 4 - XÁC THỰC QUẢN TRỊ
+# Nhật ký em thực hiện kiểm thử xác thực quản trị – Week 4
 
-1. Ngày thực hiện và môi trường
-- Ngày:
-- Người thực hiện:
-- Region:
+## 1. Mục tiêu thực hiện
 
-2. Mục tiêu và phạm vi
-- Tạo sự kiện:
-- Thu hồi vé:
-- Xem thống kê:
+Em kiểm tra cấu hình Authorizer và các response thực tế của route tạo event, revoke ticket và xem thống kê.
 
-3. Các bước thực hiện
+## 2. Quá trình thực hiện
 
-4. Lệnh/thao tác đã chạy
+### 2.1. Công cụ và môi trường
 
-5. Kết quả thực tế
+- Em sử dụng AWS Academy Learner Lab tại region `us-east-1`.
+- Em kiểm tra API Gateway HTTP API `eventqr-api`.
+- Em kiểm tra Authorizer `EventQRAdminAuthorizer` (`CUSTOM`).
 
-6. Đường dẫn evidence
+### 2.2. Các bước thực hiện
 
-7. Ghi chú kỹ thuật và bảo mật
+- Em kiểm tra Authorizer trên `POST /events`, `POST /tickets/{id}/revoke` và `GET /stats`.
+- Em gửi `GET /stats` không token và với token hợp lệ.
+- Em gửi `POST /events` thiếu trường bắt buộc và revoke một Ticket ID không tồn tại.
+- Em gửi revoke cho vé test trong final demo.
+
+## 3. Kết quả thực hiện và kiểm thử
+
+### 3.1. Kết quả đạt được
+
+- Em ghi nhận `GET /stats` thiếu token trả HTTP `401`; token hợp lệ trả HTTP `200`.
+- Em ghi nhận `POST /events` thiếu trường trả HTTP `400 MISSING_FIELDS`.
+- Em ghi nhận revoke Ticket ID không tồn tại trả HTTP `404 NOT_FOUND`.
+- Em xác minh revoke vé test trong final demo trả HTTP `200`, `result: REVOKED`.
+- Em chưa có evidence về ma trận token sai/hợp lệ đầy đủ trên cả ba route.
+
+### 3.2. Minh chứng
+
+- Em lưu minh chứng [cấu hình và kiểm thử Authorizer](../../evidence/week4/02-admin-authentication/).
+- Em đối chiếu [response revoke trong demo](../../evidence/week4/09-final-demo/W4-09e-revoke.jpg).
+- Em không lưu Bearer token hoặc secret value trong ghi chú.
+

@@ -1,22 +1,18 @@
-# Sổ đăng ký rủi ro EventQR – Week 4
+# Kết quả rà soát rủi ro vận hành – Week 4
 
-## 1. Phạm vi đánh giá
+Chỉ ghi nhận điểm đã kiểm tra, kết quả và phần còn chưa được xác minh. Thời điểm và phạm vi của từng kết luận phụ thuộc vào ảnh/response được liên kết.
 
-
-## 2. Danh sách rủi ro
-
-| ID | Rủi ro | Tài sản/hoạt động bị ảnh hưởng | Khả năng | Tác động | Biện pháp giảm thiểu | Tín hiệu/theo dõi | Trạng thái |
-|---|---|---|---|---|---|---|---|
-| W4-R01 | Truy cập trái phép chức năng quản trị | Tạo sự kiện, thu hồi vé, xem thống kê |  |  |  |  |  |
-| W4-R02 | Một email đăng ký nhiều vé cho cùng sự kiện | Dữ liệu đăng ký và số vé |  |  |  |  |  |
-| W4-R03 | Tải check-in vượt khả năng xử lý | API, Lambda, DynamoDB |  |  |  |  |  |
-| W4-R04 | Khôi phục dữ liệu PITR sai thời điểm hoặc sai bảng | Dữ liệu sự kiện/vé |  |  |  |  |  |
-| W4-R05 | Chi phí AWS vượt dự kiến | Tài khoản AWS Academy |  |  |  |  |  |
-| W4-R06 | Xóa nhầm tài nguyên cần cho demo | Tài nguyên ứng dụng và evidence |  |  |  |  |  |
-
-## 3. Theo dõi xử lý
-
-| ID rủi ro | Người phụ trách | Hành động | Ngày cập nhật | Trạng thái/kết quả |
+| Hạng mục cần kiểm soát | Công việc và cấu hình đã kiểm tra | Kiểm thử/kết quả thực tế | Giới hạn còn lại | Evidence |
 |---|---|---|---|---|
-|  |  |  |  |  |
+| Route quản trị | Kiểm tra API `eventqr-api` và `EventQRAdminAuthorizer` trên `POST /events`, `POST /tickets/{id}/revoke`, `GET /stats` | Stats thiếu token `401`, có token hợp lệ `200`; event thiếu trường `400 MISSING_FIELDS`; revoke ID không tồn tại `404`; demo revoke ticket test `200 REVOKED` | Chưa có ma trận token sai/hết hạn cho cả ba route | [Route config](../../evidence/week4/02-admin-authentication/W4-01-api-admin-auth-current.jpg), [auth tests](../../evidence/week4/02-admin-authentication/W4-02-admin-auth-test.jpg), [route tests](../../evidence/week4/02-admin-authentication/W4-03-admin-auth-protected-routes-test.jpg) |
+| Đăng ký trùng email | Kiểm thử cùng email trong cùng event; source ghi uniqueness marker và ticket qua DynamoDB transaction/conditional write | Đăng ký đầu `201`; đăng ký lặp `409 EMAIL_ALREADY_REGISTERED`; 3 unit tests PASS | Không suy rộng quy tắc duy nhất sang event khác | [HTTP 201](../../evidence/week4/03-email-uniqueness/W4-03-register-success.jpg), [HTTP 409](../../evidence/week4/03-email-uniqueness/W4-04-register-duplicate-email.jpg), [unit tests](../../evidence/week4/03-email-uniqueness/W4-01-register-unit-tests.jpg) |
+| Check-in đồng thời và tải | Gửi hai yêu cầu check-in đồng thời; chạy riêng load profile 500 request, 5 workers | Concurrent: một `200`, một `409 ALREADY_CHECKED_IN`. Load: 500 `200`, 0 `409`, 0 lỗi; 7,62 giây; 65,64 req/s; P95 83,95 ms | Không phải 500 người dùng đồng thời; không xác định ngưỡng tối đa | [Concurrency](../../evidence/week4/05-load-testing/W4-01-concurrent-checkin.jpg), [summary](../../evidence/week4/05-load-testing/summary.json), [CSV](../../evidence/week4/05-load-testing/results.csv) |
+| PITR/restore | Khôi phục `eventqr-tickets` sang bảng mới `eventqr-tickets-restore-w4`; không ghi đè bảng nguồn | Bảng restore `ACTIVE`; scan trả 27 items | Không có thao tác xóa bảng restore; tiếp tục giữ riêng | [PITR](../../evidence/week4/06-dynamodb-pitr-restore/W4-01-pitr-enabled.jpg), [table state](../../evidence/week4/06-dynamodb-pitr-restore/W4-02-restored-table.jpg), [27 items](../../evidence/week4/06-dynamodb-pitr-restore/W4-03-restored-data.jpg) |
+| Chi phí và log retention | Đối chiếu Pricing Calculator/Cost Explorer; xác minh 4 bảng `PAY_PER_REQUEST`; đặt retention 14 ngày cho log group admin-auth và inventory 7 EventQR groups | Calculator khoảng USD 1.20/tháng; Cost Explorer MTD khoảng USD 1.24 cấp account; 7 groups ở retention 14 ngày | Không có số đo tiết kiệm trước/sau; không có estimate SNS/Secrets Manager; MTD không phân bổ riêng cho EventQR | [Cost results](./cost-analysis.md), [log inventory](../../evidence/week4/08-resource-cleanup/W4-08a-cloudwatch-log-retention-inventory.jpg) |
+| Xóa nhầm tài nguyên | Inventory DynamoDB, Lambda, API Gateway, S3, SNS, Secrets Manager và CloudWatch; xác định tài nguyên cần giữ | Giữ 4 bảng, 8 alarms, 26 S3 objects (~13,9 KiB), API phụ `eventqr-http-api` và Lambda `eventqr-hello-fn`; không xóa tài nguyên | Inventory là snapshot; không khẳng định trạng thái AWS sau thời điểm chụp | [Resource inventory](./resource-cleanup.md) |
 
+## Theo dõi
+
+- Các kết quả hoàn tất nêu trên được ghi lại bằng response, CloudShell output hoặc ảnh AWS.
+- Các giới hạn trong cột tương ứng là những gì evidence chưa xác nhận; không đánh dấu là test PASS.
+- Chi tiết cấu hình và thao tác nằm tại [design.md](./design.md), [test-plan.md](./test-plan.md), [cost-analysis.md](./cost-analysis.md) và [resource-cleanup.md](./resource-cleanup.md).
