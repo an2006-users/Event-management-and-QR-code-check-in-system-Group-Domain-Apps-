@@ -14,7 +14,8 @@
 | 8 | 31/12/2026 | Vạn Thành Phát | Kiểm kê tài nguyên AWS EventQR và rà soát retention, tài nguyên cần giữ. | Em ghi nhận 8 CloudWatch alarms được giữ; S3 có 26 objects, khoảng 13.9 KiB; em giữ các tài nguyên cần thiết và không xóa tài nguyên AWS. | 1 giờ 5 phút | Hoàn thành |
 | 9 | 31/12/2026 | Vạn Thành Phát | Chạy Final Demo local, thao tác giao diện và chụp ảnh minh chứng. | Em chạy Python 3.12.10 tại `http://127.0.0.1:8765/` và lưu 5 ảnh demo trong [evidence/week4/09-final-demo/](../../evidence/week4/09-final-demo/). | 45 phút | Hoàn thành |
 | 10 | 31/12/2026 | Vạn Thành Phát | Đối chiếu và hoàn thiện tài liệu Week 4 với kết quả, số liệu và minh chứng đã xác nhận. | Em đồng bộ nội dung tài liệu báo cáo, kiểm thử, chi phí, cleanup, demo và ghi chú; không sửa mã nguồn hoặc triển khai AWS trong quá trình hoàn thiện tài liệu. | 1 giờ 59 phút | Hoàn thành |
-|  |  | **Tổng** | **10 hạng mục công việc** | **Tổng thời lượng theo khoảng phiên làm việc từ 12:30 đến 22:14 ngày 31/12/2026.** | **9 giờ 44 phút** | **Hoàn thành** |
+| 11 | 31/12/2026 | Vạn Thành Phát | Quay video demo EventQR và kiểm tra lại nội dung, thao tác, kết quả hiển thị trong video. | Em trực tiếp quay video trình diễn hệ thống, kiểm tra lại các thao tác trên giao diện và bảo đảm nội dung demo thể hiện đúng hoạt động của EventQR. | 30 phút | Hoàn thành |
+|  |  | **Tổng** | **11 hạng mục công việc** | **Tổng thời gian thực hiện trong hai ngày 31/12/2026 và 01/01/2027.** | **10 giờ 14 phút** | **Hoàn thành** |
 
 ## 2. Sử dụng công cụ AI hỗ trợ thực hiện dự án
 
@@ -63,5 +64,5 @@ Em không còn hạng mục Week 4 nào chưa hoàn thành trong phạm vi công
 
 | Người thực hiện | Tổng thời gian |
 |---|---:|
-|  Vạn Thành Phát | **9 giờ 44 phút** |
+| Vạn Thành Phát | **10 giờ 14 phút (10,23 giờ) ** |
 
